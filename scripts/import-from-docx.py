@@ -70,8 +70,29 @@ def extract_images(doc):
 
 
 def parse_records(doc):
+    """按文档顺序解析记录，并把「记录前面最近的那张图」配给它。
+
+    不按全局图片序号对齐 —— 文档中间可能插了合集图（比如醋酸合集），
+    那样按序号配会整体错位。
+    """
     records, cur = [], None
+    pending = None  # 最近一张还没被认领的图 (ext, blob)
+    skipped = 0
+
     for para in doc.paragraphs:
+        # 先收图
+        for blip in para._p.findall(".//" + qn("a:blip")):
+            rid = blip.get(qn("r:embed"))
+            if not rid:
+                continue
+            part = doc.part.related_parts.get(rid)
+            if part is None:
+                continue
+            ext = str(part.partname).rsplit(".", 1)[-1].lower()
+            if pending is not None:
+                skipped += 1  # 上一张后面没跟记录，被新图盖掉
+            pending = (ext, part.blob)
+
         t = para.text.strip()
         if not t:
             continue
@@ -82,28 +103,45 @@ def parse_records(doc):
         if not field:
             continue
         val = m.group(2).strip()
+
+        def new_record():
+            rec = {k: "" for k in ORDER}
+            rec["_img"] = None
+            records.append(rec)
+            return rec
+
+        def claim_image(rec):
+            nonlocal pending
+            if pending is not None:
+                rec["_img"] = pending
+                pending = None
+
         # 甲型常写在款式名前面：如果当前记录还没名字，就填进去；已经完整了就新起一条
         if field == "shape":
             if cur is None or cur.get("name"):
-                cur = {k: "" for k in ORDER}
+                cur = new_record()
                 cur["shape"] = val
-                records.append(cur)
+                claim_image(cur)
             else:
                 cur["shape"] = val
             continue
 
         if field == "name":
             if cur is not None and not cur.get("name"):
-                # 填补刚才由甲型开出来的那条
                 cur["name"] = val
+                claim_image(cur)
             else:
-                cur = {k: "" for k in ORDER}
+                cur = new_record()
                 cur["name"] = val
-                records.append(cur)
+                claim_image(cur)
             continue
 
         if cur is not None:
             cur[field] = val
+
+    if skipped:
+        print(f"提示：有 {skipped} 张图后面没跟记录，已跳过（多半是合集图）")
+
     return records
 
 
@@ -117,12 +155,8 @@ def main():
         return 2
 
     doc = Document(src)
-    images = extract_images(doc)
     records = parse_records(doc)
-    print(f"解析到 {len(records)} 条记录、{len(images)} 张图")
-
-    if len(images) != len(records):
-        print(f"⚠ 图 {len(images)} 张 ≠ 记录 {len(records)} 条，按顺序对齐前 {min(len(images), len(records))} 条")
+    print(f"解析到 {len(records)} 条记录")
 
     STYLE_DIR.mkdir(parents=True, exist_ok=True)
     WEB_DIR.mkdir(parents=True, exist_ok=True)
@@ -185,8 +219,9 @@ def main():
 
         # ---- 图片 ----
         img_path = ""
-        if i < len(images):
-            ext, blob = images[i]
+        blob_pair = rec.get("_img")
+        if blob_pair:
+            ext, blob = blob_pair
             safe = BAD_CHARS.sub("", name).replace(" ", "")
             fname = f"{i + 1:03d}_{safe}.{ext}"
             raw_path = STYLE_DIR / fname
@@ -201,9 +236,8 @@ def main():
             src_name = fname
             size_kb = round((WEB_DIR / web_name).stat().st_size / 1024)
         else:
-            src_name = ""
-            dim = (0, 0)
-            size_kb = 0
+            warnings.append(f"第 {i + 1} 条（{name}）：没找到对应图片，跳过")
+            continue
 
         out.append({
             "id": sid,
