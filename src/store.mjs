@@ -163,6 +163,49 @@ export async function writeOrders(list) {
   writeOrdersSync(list);
 }
 
+// ---------- 款式参考价（店主确认过的价格） ----------
+const STYLE_PRICES_KEY = "styles:prices";
+const STYLE_PRICES_FILE = path.join(ROOT, "data", "style-prices.json");
+
+export async function readStylePrices() {
+  let map;
+  if (useKV) {
+    const raw = await kvGet(STYLE_PRICES_KEY);
+    try {
+      map = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : {};
+    } catch {
+      map = {};
+    }
+  } else {
+    map = readFileJson(STYLE_PRICES_FILE, {}) || {};
+  }
+  return map && typeof map === "object" && !Array.isArray(map) ? map : {};
+}
+
+export async function writeStylePrices(map) {
+  const text = JSON.stringify(map, null, 2);
+  if (useKV) {
+    await kvSet(STYLE_PRICES_KEY, text);
+    return;
+  }
+  ensureDir(STYLE_PRICES_FILE);
+  fs.writeFileSync(STYLE_PRICES_FILE, text, "utf8");
+}
+
+/** 设置/清除某个款式的参考价；price 传 null 表示清除 */
+export async function setStylePrice(id, price) {
+  const map = await readStylePrices();
+  if (price === null || price === undefined || price === "") {
+    delete map[id];
+  } else {
+    const n = Number(price);
+    if (!Number.isFinite(n) || n < 0) throw new Error("价格不合法");
+    map[id] = Math.round(n * 100) / 100;
+  }
+  await writeStylePrices(map);
+  return map;
+}
+
 // ---------- 合计 ----------
 export async function loadAll() {
   const [cfg, orders] = await Promise.all([readConfig(), readOrders()]);

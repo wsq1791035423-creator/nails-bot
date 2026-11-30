@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -236,6 +236,7 @@
       <a href="/web/gallery.html">款式图库</a>
       <a href="/web/">报价器</a>
     <a href="/web/schedule.html">档期管理</a>
+      <a href="/web/prices.html">款式定价</a>
     </nav>
   </div>
 </header>
@@ -350,6 +351,7 @@ import { recommend } from "/src/recommend-core.mjs";
 
 const $ = (id) => document.getElementById(id);
 let PRICING = null, STYLES = [];
+let STYLE_PRICES = {};
 const sel = { skin: "", length: "", occasion: "", keywords: [], extend: "any", budget: 80 };
 
 const SKIN_CN = { 黄黑: "偏黄黑", 冷白: "偏白" };
@@ -388,7 +390,7 @@ function render() {
     wantExtend: sel.extend === "any" ? undefined : sel.extend === "yes",
     budget: sel.budget,
   };
-  const res = recommend(PRICING, STYLES, prefs, 3);
+  const res = recommend(PRICING, STYLES, prefs, 3, STYLE_PRICES);
   $("empty").style.display = res.length ? "none" : "block";
   $("summary").textContent = res.length
     ? `从 ${STYLES.length} 款里挑出 ${res.length} 款`
@@ -486,9 +488,11 @@ function renderCompare() {
   Promise.all([
     fetch("/knowledge/pricing.json").then((r) => r.json()),
     fetch("/knowledge/03_styles.jsonl").then((r) => r.text()),
-  ]).then(([pricing, text]) => {
+    fetch("/api/styles/prices").then((r) => r.json()).catch(() => ({ prices: {} })),
+  ]).then(([pricing, text, priceData]) => {
     PRICING = pricing;
     STYLES = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+    STYLE_PRICES = priceData.prices || {};
     renderCompare();
     render();
   }).catch((e) => {

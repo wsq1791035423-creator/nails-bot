@@ -1,4 +1,4 @@
-// 推荐核心：纯函数，Node 和浏览器共用。
+﻿// 推荐核心：纯函数，Node 和浏览器共用。
 // 输入：价位表 + 款式库 + 用户偏好 → 输出 3 款（含真实报价和理由）
 
 import { quote } from "./pricing-core.mjs";
@@ -83,6 +83,33 @@ export function priceForStyle(pricing, style, opts = {}) {
     return `${sku.name} ${range} 元/指`;
   }).filter(Boolean);
 
+  // 店主已经定过价的款式，直接用确认价（含在明细里标出来）
+  const confirmed = opts.confirmedPrice != null ? Number(opts.confirmedPrice) : null;
+  if (confirmed != null && Number.isFinite(confirmed) && confirmed >= 0) {
+    const r2 = quote(pricing, {
+      baseId,
+      styles: fixedDedup.map((id) => ({ id, fingers: 10 })),
+      returning: false,
+    });
+    const lines =
+      confirmed === r2.totalMin
+        ? r2.lines
+        : [{ label: "款式定价", note: "含本甲，店主已确认", amount: `¥${confirmed}` }];
+    return {
+      ...r2,
+      lines,
+      totalMin: confirmed,
+      totalMax: confirmed,
+      totalText: `¥${confirmed}`,
+      baseId,
+      perFinger,
+      extraText: extras.join("；"),
+      isFrom: false,
+      extendOptions: extendOptions(pricing),
+      confirmedPrice: confirmed,
+    };
+  }
+
   return {
     ...result,
     totalMax,
@@ -96,6 +123,7 @@ export function priceForStyle(pricing, style, opts = {}) {
     extraText: extras.join("；"),
     isFrom: perFinger.length > 0,
     extendOptions: extendOptions(pricing),
+    confirmedPrice: null,
   };
 }
 
@@ -165,10 +193,10 @@ function reasonText(style, reasons, prefs) {
   return bits.join(" · ") + tail;
 }
 
-export function recommend(pricing, styles, prefs, n = 3) {
+export function recommend(pricing, styles, prefs, n = 3, priceMap = {}) {
   const scored = styles
     .map((st) => {
-      const price = priceForStyle(pricing, st);
+      const price = priceForStyle(pricing, st, { confirmedPrice: priceMap[st.id] });
       const { s, reasons } = scoreOf(pricing, st, price, prefs);
       return { style: st, price, score: s, reasons };
     })

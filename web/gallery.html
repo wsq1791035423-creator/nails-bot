@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -56,6 +56,11 @@
     background: var(--purple-soft); color: #6b46a8;
   }
   .tag.dim { background: #f1edf8; color: var(--muted); }
+  .price {
+    margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--purple-deep);
+  }
+  .price.dim { font-weight: 500; color: var(--muted); font-size: 12px; }
+
   .flag {
     display: inline-block; margin-top: 7px; font-size: 10.5px;
     background: var(--warn-bg); color: #8a6a12; padding: 2px 7px; border-radius: 6px;
@@ -94,6 +99,7 @@
     <a href="/web/gallery.html" class="on">款式图库</a>
     <a href="/web/">报价器</a>
     <a href="/web/schedule.html">档期管理</a>
+      <a href="/web/prices.html">款式定价</a>
   </nav>
   <div class="stats" id="stats"></div>
 </header>
@@ -112,8 +118,12 @@
 </div>
 
 <script type="module">
+import { priceForStyle } from "/src/recommend-core.mjs";
+
 const $ = (id) => document.getElementById(id);
 let all = [], filter = "全部";
+let PRICING = null;
+let STYLE_PRICES = {};
 
 function tagList(d) {
   const t = d.tags;
@@ -135,6 +145,15 @@ function matches(d, kw) {
   return hay.includes(kw.toLowerCase());
 }
 
+/* 参考价：店主定过价就用定价，否则用自动算的 */
+function priceLabel(d) {
+  if (!PRICING) return "";
+  const p = priceForStyle(PRICING, d, { confirmedPrice: STYLE_PRICES[d.id] });
+  const v = p.totalText + (p.extraText ? `（另加 ${p.extraText}）` : "");
+  if (STYLE_PRICES[d.id] != null) return `<div class="price">参考价 ${v}</div>`;
+  return `<div class="price dim">参考价 ${v}${v.includes("–") ? "（以到店确认为准）" : ""}</div>`;
+}
+
 function render() {
   const kw = $("q").value.trim();
   const list = all.filter((d) => matches(d, kw) && (filter === "全部" || (d.tags.style || []).includes(filter)));
@@ -149,7 +168,7 @@ function render() {
           <span class="tag dim">${d.tags.length || "—"}</span>
           <span class="tag dim">${d.tags.skin_effect || "—"}</span>
         </div>
-        ${d.price_confirm ? `<div class="flag">价格待确认</div>` : ""}
+        ${priceLabel(d)}
       </div>
     </div>`).join("");
   $("empty").style.display = list.length ? "none" : "block";
@@ -170,20 +189,25 @@ function openModal(d) {
       <div class="row"><b>难度</b>　${d.tags.difficulty || "—"}</div>
       <div class="row"><b>对应加价项</b>　${(d.style_ids || []).map((id) => (d.style_labels?.[id] || []).join(" / ") || id).join("；") || "无（含在基础价）"}</div>
       ${d.note ? `<div class="row"><b>备注</b>　${d.note}</div>` : ""}
-      ${d.price_confirm ? `<div class="flag">这款价格还没定，需要你确认</div>` : ""}
+      ${!STYLE_PRICES[d.id] && d.price_confirm ? `<div class="flag">价格待确认 · 以到店为准</div>` : ""}
     </div>`;
   $("overlay").classList.add("on");
 }
 
 (async function init() {
-  const res = await fetch("/knowledge/03_styles.jsonl");
-  const text = await res.text();
+  const [text, pricing, priceData] = await Promise.all([
+    fetch("/knowledge/03_styles.jsonl").then((r) => r.text()),
+    fetch("/knowledge/pricing.json").then((r) => r.json()),
+    fetch("/api/styles/prices").then((r) => r.json()).catch(() => ({ prices: {} })),
+  ]);
+  PRICING = pricing;
+  STYLE_PRICES = priceData.prices || {};
   all = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
   $("n").textContent = all.length;
 
   const counts = {
     显白: all.filter((d) => d.tags.skin_effect === "显白").length,
-    待确认价: all.filter((d) => d.price_confirm).length,
+    待确认价: all.filter((d) => !STYLE_PRICES[d.id] && d.price_confirm).length,
   };
   $("stats").innerHTML = `
     <span>共 <b>${all.length}</b> 款</span>

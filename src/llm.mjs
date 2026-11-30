@@ -1,4 +1,4 @@
-﻿// LLM 调用 + 工具循环
+// LLM 调用 + 工具循环
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,12 @@ import { systemPrompt } from "./prompts.mjs";
 import { checkSlots, bookSlot, upcoming, todayStr, updateOrder, findOrders, listOrders } from "./schedule.mjs";
 import { analyzeImage } from "./vision.mjs";
 import { beautyContext } from "./knowledge.mjs";
+
+// 店主确认过的款式价格（由 app.mjs 每次请求前注入）
+let STYLE_PRICES = {};
+export function setStylePrices(map) {
+  STYLE_PRICES = map || {};
+}
 
 function visionContext(v) {
   if (!v.ok) {
@@ -183,7 +189,7 @@ async function runTool(name, args) {
       budget: args.budget,
       keywords: args.keywords,
     };
-    const res = recommend(PRICING, STYLES, prefs, 3);
+    const res = recommend(PRICING, STYLES, prefs, 3, STYLE_PRICES);
     const kw = args.keywords || [];
     const norm = (s) => String(s).replace(/[款式风格的做法花型]/g, "").trim();
     // 有没有真的命中客人点名的做法/颜色（没命中就别硬凑）
@@ -220,7 +226,7 @@ async function runTool(name, args) {
   if (name === "quote_style") {
     const style = STYLES.find((s) => s.id === args.style_id);
     if (!style) return { error: `没有 id 为 ${args.style_id} 的款式` };
-    const p = priceForStyle(PRICING, style, { returning: !!args.returning });
+    const p = priceForStyle(PRICING, style, { returning: !!args.returning, confirmedPrice: STYLE_PRICES[style.id] });
     return {
       style_id: style.id,
       name: style.name,
@@ -301,7 +307,21 @@ export async function chat(history, image) {
     }
   }
 
-  const messages = [{ role: "system", content: systemPrompt(PRICING) }, ...history];
+  // 款式参考价清单：让模型直接报「这一款多少钱」，而不是拿分类价格自己拼
+function stylePriceBlock() {
+  const rows = STYLES.map((s) => {
+    const p = priceForStyle(PRICING, s, { confirmedPrice: STYLE_PRICES[s.id] });
+    const extra = p.extraText ? `（另加 ${p.extraText}）` : "";
+    return `${s.id} ${s.name} ${p.totalText}${extra}`;
+  });
+  return [
+    "## 款式参考价（图库里每款的实际报价，客人问具体款式就用这里的数）",
+    ...rows,
+    "如果客人报的款式名能对上其中一条，直接报那一行的价，不要再按分类单价自己加减。",
+  ].join("\n");
+}
+
+  const messages = [{ role: "system", content: systemPrompt(PRICING) + "\n\n" + stylePriceBlock() }, ...history];
   if (vision) messages.push({ role: "system", content: visionContext(vision) });
 
   const lastUser = [...history].reverse().find((h) => h.role === "user");

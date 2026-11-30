@@ -2,8 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chat } from "./llm.mjs";
+import { chat, setStylePrices } from "./llm.mjs";
 import { hitChat } from "./ratelimit.mjs";
+import { readStylePrices, writeStylePrices, setStylePrice } from "./store.mjs";
 import { readSchedule, saveDay, saveWeekly, cancelOrder, createOrder, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,6 +76,11 @@ export async function handle(req, res) {
     for await (const chunk of req) raw += chunk;
     try {
       const body = JSON.parse(raw || "{}");
+      try {
+        setStylePrices(await readStylePrices());
+      } catch {
+        // 读不到就按自动算价，不影响对话
+      }
       const result = await chat(body.messages ?? [], body.image);
       res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
       res.end(JSON.stringify(result));
@@ -114,6 +120,40 @@ export async function handle(req, res) {
       json(res, { error: String(e.message || e) }, 400);
     }
     return;
+  }
+
+  // ---- 款式参考价（店主确认）----
+  if (urlPath === "/api/styles/prices") {
+    if (req.method === "GET") {
+      try {
+        json(res, { prices: await readStylePrices() });
+      } catch (e) {
+        json(res, { error: String(e.message || e) }, 500);
+      }
+      return;
+    }
+    if (req.method === "POST") {
+      try {
+        const body = await readBody(req);
+        if (Array.isArray(body.items)) {
+          // 批量保存
+          let map = await readStylePrices();
+          for (const it of body.items) {
+            if (!it?.id) continue;
+            if (it.price === null || it.price === "" || it.price === undefined) delete map[it.id];
+            else map[it.id] = Math.round(Number(it.price) * 100) / 100;
+          }
+          await writeStylePrices(map);
+          json(res, { ok: true, prices: map });
+          return;
+        }
+        const map = await setStylePrice(body.id, body.price);
+        json(res, { ok: true, prices: map });
+      } catch (e) {
+        json(res, { error: String(e.message || e) }, 400);
+      }
+      return;
+    }
   }
 
   if (req.method === "POST" && urlPath === "/api/orders/cancel") {
