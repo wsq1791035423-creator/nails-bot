@@ -39,7 +39,9 @@ STYLE_TO_SKU = {
 NEEDS_CONFIRM_STYLE = {"拼钻", "乳白拼钻", "雕花", "钻球", "款式钻", "堆钻", "浮雕", "醋酸", "贴钻"}
 
 FIELD_ALIASES = {
-    "款式名": "name", "名称": "name", "款式": "name",
+    "款式名": "name", "名称": "name", "款式名称": "name",
+    # 单独的「款式」不是款式名，是做法（新文档用它写 猫眼/法式/手绘…）
+    "款式": "style2",
     "主色系": "color", "色系": "color", "颜色": "color",
     "风格": "style",
     "长度": "length", "甲长": "length",

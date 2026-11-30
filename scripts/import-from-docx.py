@@ -30,7 +30,7 @@ JSONL = ROOT / "knowledge" / "03_styles.jsonl"
 
 SPLIT = re.compile(r"[,，/、\s]+")
 BAD_CHARS = re.compile(r'[\\/:*?"<>|]')
-ORDER = ["name", "shape", "color", "style", "length", "skin", "occasion", "hand", "extend", "difficulty", "note"]
+ORDER = ["name", "shape", "color", "style", "style2", "length", "skin", "occasion", "hand", "extend", "difficulty", "note"]
 
 
 def split_multi(v):
@@ -70,18 +70,24 @@ def extract_images(doc):
 
 
 def parse_records(doc):
-    """按文档顺序解析记录，并把「记录前面最近的那张图」配给它。
+    """按文档顺序解析记录。
 
-    不按全局图片序号对齐 —— 文档中间可能插了合集图（比如醋酸合集），
-    那样按序号配会整体错位。
+    配对规则：
+    - 每条记录配「它前面最近的那张图」；没跟记录的图（合集图）自动跳过
+    - 遇到新图 = 上一条结束，避免只写了「款式：」的条目和下面一条合并
     """
-    records, cur = [], None
-    pending = None  # 最近一张还没被认领的图 (ext, blob)
-    skipped = 0
+    records, cur, pending, skipped = [], None, None, 0
+
+    def start_new():
+        rec = {k: "" for k in ORDER}
+        rec["_img"] = None
+        records.append(rec)
+        return rec
 
     for para in doc.paragraphs:
-        # 先收图
-        for blip in para._p.findall(".//" + qn("a:blip")):
+        # 先收图；新图意味着上一条已经写完
+        blips = para._p.findall(".//" + qn("a:blip"))
+        for blip in blips:
             rid = blip.get(qn("r:embed"))
             if not rid:
                 continue
@@ -89,8 +95,10 @@ def parse_records(doc):
             if part is None:
                 continue
             ext = str(part.partname).rsplit(".", 1)[-1].lower()
+            if cur is not None:
+                cur = None  # 上一条到此为止
             if pending is not None:
-                skipped += 1  # 上一张后面没跟记录，被新图盖掉
+                skipped += 1  # 上一张图后面没跟任何记录
             pending = (ext, part.blob)
 
         t = para.text.strip()
@@ -104,40 +112,13 @@ def parse_records(doc):
             continue
         val = m.group(2).strip()
 
-        def new_record():
-            rec = {k: "" for k in ORDER}
-            rec["_img"] = None
-            records.append(rec)
-            return rec
-
-        def claim_image(rec):
-            nonlocal pending
+        if cur is None:
+            cur = start_new()
             if pending is not None:
-                rec["_img"] = pending
+                cur["_img"] = pending
                 pending = None
 
-        # 甲型常写在款式名前面：如果当前记录还没名字，就填进去；已经完整了就新起一条
-        if field == "shape":
-            if cur is None or cur.get("name"):
-                cur = new_record()
-                cur["shape"] = val
-                claim_image(cur)
-            else:
-                cur["shape"] = val
-            continue
-
-        if field == "name":
-            if cur is not None and not cur.get("name"):
-                cur["name"] = val
-                claim_image(cur)
-            else:
-                cur = new_record()
-                cur["name"] = val
-                claim_image(cur)
-            continue
-
-        if cur is not None:
-            cur[field] = val
+        cur[field] = val
 
     if skipped:
         print(f"提示：有 {skipped} 张图后面没跟记录，已跳过（多半是合集图）")
@@ -156,6 +137,14 @@ def main():
 
     doc = Document(src)
     records = parse_records(doc)
+
+    # 兼容：有的条目只写了「款式：」（没写「款式名：」），就拿它当款式名
+    for rec in records:
+        if not str(rec.get("name", "")).strip():
+            fallback = str(rec.get("style2", "")).strip()
+            if fallback:
+                rec["name"] = fallback
+
     print(f"解析到 {len(records)} 条记录")
 
     STYLE_DIR.mkdir(parents=True, exist_ok=True)
@@ -164,6 +153,7 @@ def main():
     out, warnings, notes = [], [], []
     normalized_log = {}
     added_log = []
+    vibe_log = []
 
     for i, rec in enumerate(records):
         name = str(rec.get("name", "")).strip()
@@ -173,17 +163,19 @@ def main():
 
         sid = f"ST{len(out) + 1:03d}"
 
-        # ---- 风格：拆分 + 归一化 + 连写展开 ----
-        raw_styles = split_multi(rec.get("style", ""))
-        styles = []
-        for s in raw_styles:
+        # ---- 做法：新款用「款式」，老款用「风格」，两个都收 ----
+        # 「风格：清新/温柔/可爱」这类不是做法，只做展示，不计价
+        raw_techniques = split_multi(rec.get("style", "")) + split_multi(rec.get("style2", ""))
+        styles, vibe = [], []
+        for s in raw_techniques:
             for part in expand_token(s):
                 if part in NORMALIZE:
                     key = f"{part} → {NORMALIZE[part]}"
                     normalized_log[key] = normalized_log.get(key, 0) + 1
                     part = NORMALIZE[part]
-                if part not in styles:
-                    styles.append(part)
+                bucket = styles if part in STYLE_TO_SKU else vibe
+                if part not in bucket:
+                    bucket.append(part)
 
         style_ids = sorted({sku for s in styles for sku in STYLE_TO_SKU.get(s, [])})
 
@@ -198,9 +190,8 @@ def main():
         if name_added:
             style_ids = sorted({sku for s in styles for sku in STYLE_TO_SKU.get(s, [])})
             added_log.append(f"{name} → 补 {'、'.join(name_added)}")
-        unknown_style = [s for s in styles if s not in STYLE_TO_SKU]
-        if unknown_style:
-            warnings.append(f"第 {i + 1} 条（{name}）：风格「{'、'.join(unknown_style)}」没有对应价格项，已保留")
+        if vibe:
+            vibe_log.append(f"{name} → {'、'.join(vibe)}")
 
         # 每个加价项实际对应哪些做法（明细显示「波点」而不是整个类名）
         style_labels = {}
@@ -254,11 +245,12 @@ def main():
                 "extend": extend or "不需要",
                 "shape": str(rec.get("shape", "")).strip(),
                 "difficulty": str(rec.get("difficulty", "")).strip() or "中",
+                "vibe": vibe,
             },
             "style_ids": style_ids,
             "style_labels": style_labels,
             "price_confirm": bool(confirm_price),
-            "raw_style": raw_styles,
+            "raw_style": raw_techniques,
             "note": str(rec.get("note", "")).strip(),
         })
         flag = " ⚠价" if confirm_price else ""
@@ -285,6 +277,13 @@ def main():
         print(f"\n按你的确认，从名字补进风格的 {len(added_log)} 处：")
         for a in added_log:
             print("  · " + a)
+
+    if vibe_log:
+        print(f"\n这些是风格描述词（清新/温柔之类），只做展示、不计价，共 {len(vibe_log)} 条：")
+        for v in vibe_log[:8]:
+            print("  · " + v)
+        if len(vibe_log) > 8:
+            print(f"  …还有 {len(vibe_log) - 8} 条")
 
     if warnings:
         print(f"\n提醒 {len(warnings)} 条：")
