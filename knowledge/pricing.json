@@ -109,8 +109,9 @@
       "id": "S3",
       "name": "极简手绘（细线条/简笔画）",
       "per_finger": 3,
-      "full_hand": 10,
-      "extra_min": 20
+      "full_hand": 20,
+      "extra_min": 20,
+      "note": "单指 3 元，整手 20 元"
     },
     {
       "id": "S4",
@@ -119,16 +120,15 @@
       "full_hand": null,
       "extra_min": 25,
       "no_full_hand": true,
-      "note": "只按单指计价，无整手打包价"
+      "note": "稍复杂手绘，单指 5 元，无整手打包价"
     },
     {
       "id": "S5",
       "name": "卡通图案",
-      "per_finger_min": 5,
-      "per_finger_max": 10,
       "extra_min": 30,
-      "needs_confirm": true,
-      "confirm_note": "卡通按 5–10 元/指，具体价格需人工确认"
+      "per_finger": 10,
+      "full_hand": null,
+      "note": "卡通图案 10 元一指"
     },
     {
       "id": "S6",
