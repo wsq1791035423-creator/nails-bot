@@ -161,11 +161,11 @@ function openModal(d) {
     <div class="mbody">
       <h2>${d.name}</h2>
       <div class="row"><b>色系</b>　${d.tags.color || "—"}</div>
-      <div class="row"><b>风格</b>　${(d.tags.style || []).join(" / ") || "—"}</div>
+      <div class="row"><b>做法</b>　${(d.tags.style || []).join(" / ") || "—"}</div>
+      <div class="row"><b>氛围</b>　${(d.tags.vibe || []).join(" / ") || "—"}</div>
       <div class="row"><b>长度</b>　${d.tags.length || "—"}</div>
       <div class="row"><b>显白度</b>　${d.tags.skin_effect || "—"}</div>
       <div class="row"><b>场合</b>　${(d.tags.occasion || []).join(" / ") || "—"}</div>
-      <div class="row"><b>适合手型</b>　${(d.tags.hand_fit || []).join(" / ") || "—"}</div>
       <div class="row"><b>需要延长</b>　${d.tags.extend || "—"}</div>
       <div class="row"><b>难度</b>　${d.tags.difficulty || "—"}</div>
       <div class="row"><b>对应加价项</b>　${(d.style_ids || []).map((id) => (d.style_labels?.[id] || []).join(" / ") || id).join("；") || "无（含在基础价）"}</div>

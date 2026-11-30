@@ -241,7 +241,7 @@ def main():
                 "length": length,
                 "occasion": [x for x in split_multi(rec.get("occasion", "")) if x] or ["日常"],
                 "skin_effect": str(rec.get("skin", "")).strip(),
-                "hand_fit": [x for x in split_multi(rec.get("hand", "")) if x] or ["都可以"],
+                "hand_fit": [x for x in split_multi(rec.get("hand", "")) if x],
                 "extend": extend or "不需要",
                 "shape": str(rec.get("shape", "")).strip(),
                 "difficulty": str(rec.get("difficulty", "")).strip() or "中",
