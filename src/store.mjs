@@ -59,12 +59,31 @@ function readFileJson(file, fallback) {
 
 // ---------- 对外：配置 ----------
 export async function readConfig() {
-  let raw = null;
   if (useKV) {
-    raw = await kvGet("schedule:config");
-  } else {
-    raw = readFileJson(CONFIG_FILE, null);
+    const raw = await kvGet("schedule:config");
+    let cfg = null;
+    try {
+      cfg = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
+    } catch {
+      cfg = null;
+    }
+    if (cfg) {
+      const { orders, ...rest } = cfg;
+      if (!rest.exceptions) rest.exceptions = {};
+      return rest;
+    }
+    // 云端第一次用：拿仓库里的 schedule.json 当种子写进去
+    const seed = readFileJson(CONFIG_FILE, null);
+    if (seed) {
+      const { orders, ...rest } = seed;
+      if (!rest.exceptions) rest.exceptions = {};
+      await kvSet("schedule:config", JSON.stringify(rest, null, 2));
+      return rest;
+    }
+    return { ...DEFAULT_CONFIG, exceptions: {} };
   }
+
+  const raw = readFileJson(CONFIG_FILE, null);
   let cfg;
   try {
     cfg = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;

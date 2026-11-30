@@ -1,4 +1,4 @@
-﻿// 档期管理：店主自己设置营业时间、休息日、取消预约
+// 档期管理：店主自己设置营业时间、休息日、取消预约
 import { loadAll, saveAll } from "./store.mjs";
 
 const WEEK_CN = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -182,6 +182,15 @@ export async function saveWeekly({ weekday, ranges }) {
 }
 
 /** 取消预约 */
+/** 清掉已取消的订单（只删状态为 cancelled 的） */
+export async function purgeCancelled() {
+  const d = await load();
+  const before = (d.orders || []).length;
+  d.orders = (d.orders || []).filter((o) => o.status !== "cancelled");
+  await save(d);
+  return { ok: true, removed: before - d.orders.length, left: d.orders.length };
+}
+
 export async function cancelOrder(id) {
   const d = await load();
   const o = (d.orders || []).find((x) => x.id === id);

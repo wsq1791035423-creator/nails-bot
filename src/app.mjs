@@ -1,10 +1,10 @@
-﻿// HTTP 路由处理：本地由 src/server.mjs 调用，云端由 api/index.js 调用。
+// HTTP 路由处理：本地由 src/server.mjs 调用，云端由 api/index.js 调用。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chat } from "./llm.mjs";
 import { hitChat } from "./ratelimit.mjs";
-import { readSchedule, saveDay, saveWeekly, cancelOrder, createOrder, upcomingDays } from "./schedule-admin.mjs";
+import { readSchedule, saveDay, saveWeekly, cancelOrder, createOrder, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -130,6 +130,15 @@ export async function handle(req, res) {
     try {
       const body = await readBody(req);
       json(res, await createOrder(body));
+    } catch (e) {
+      json(res, { error: String(e.message || e) }, 400);
+    }
+    return;
+  }
+
+  if (req.method === "POST" && urlPath === "/api/orders/purge-cancelled") {
+    try {
+      json(res, await purgeCancelled());
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);
     }
