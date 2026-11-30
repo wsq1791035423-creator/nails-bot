@@ -166,18 +166,28 @@ export async function writeOrders(list) {
 // ---------- 款式参考价（店主确认过的价格） ----------
 const STYLE_PRICES_KEY = "styles:prices";
 const STYLE_PRICES_FILE = path.join(ROOT, "data", "style-prices.json");
+// 仓库里带一份，云端丢了还能恢复
+const STYLE_PRICES_SEED = path.join(ROOT, "knowledge", "style-prices.json");
 
 export async function readStylePrices() {
   let map;
   if (useKV) {
     const raw = await kvGet(STYLE_PRICES_KEY);
     try {
-      map = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : {};
+      map = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
     } catch {
-      map = {};
+      map = null;
+    }
+    if (!map || !Object.keys(map).length) {
+      const seed = readFileJson(STYLE_PRICES_SEED, null);
+      if (seed && Object.keys(seed).length) {
+        await kvSet(STYLE_PRICES_KEY, JSON.stringify(seed, null, 2));
+        return seed;
+      }
+      return {};
     }
   } else {
-    map = readFileJson(STYLE_PRICES_FILE, {}) || {};
+    map = readFileJson(STYLE_PRICES_FILE, null) || readFileJson(STYLE_PRICES_SEED, {}) || {};
   }
   return map && typeof map === "object" && !Array.isArray(map) ? map : {};
 }
