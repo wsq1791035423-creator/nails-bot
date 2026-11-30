@@ -1,4 +1,4 @@
-﻿// 推荐核心：纯函数，Node 和浏览器共用。
+// 推荐核心：纯函数，Node 和浏览器共用。
 // 输入：价位表 + 款式库 + 用户偏好 → 输出 3 款（含真实报价和理由）
 
 import { quote } from "./pricing-core.mjs";
@@ -102,8 +102,8 @@ export function priceForStyle(pricing, style, opts = {}) {
       totalMax: confirmed,
       totalText: `¥${confirmed}`,
       baseId,
-      perFinger,
-      extraText: extras.join("；"),
+      perFinger: [],
+      extraText: "",
       isFrom: false,
       extendOptions: extendOptions(pricing),
       confirmedPrice: confirmed,
