@@ -202,6 +202,17 @@ export async function handle(req, res) {
     "/quote.html": "/web/index.html",
   };
   let rel = ALIAS[urlPath] || urlPath;
+
+  // 只允许页面需要的两个共享模块，其余 src/ 一律不给（别把源码暴露出去）
+  if (rel.startsWith("/src/")) {
+    const allowed = new Set(["/src/pricing-core.mjs", "/src/recommend-core.mjs"]);
+    if (!allowed.has(rel.split("?")[0])) {
+      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+      res.end("404");
+      return;
+    }
+  }
+
   let file = path.resolve(ROOT, "." + rel);
 
   // 再退一步：public/ 里如果有，就用 public/ 的

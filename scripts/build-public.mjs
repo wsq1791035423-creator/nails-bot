@@ -26,6 +26,13 @@ copyDir(path.join(ROOT, "knowledge"), path.join(PUB, "knowledge"));
 copyDir(path.join(ROOT, "data", "styles", "web"), path.join(PUB, "data", "styles", "web"));
 copyDir(path.join(ROOT, "data", "reference"), path.join(PUB, "data", "reference"));
 
+// 页面要用的共享模块：只放这两个，别把整个 src 暴露出去
+fs.mkdirSync(path.join(PUB, "src"), { recursive: true });
+for (const f of ["pricing-core.mjs", "recommend-core.mjs"]) {
+  const from = path.join(ROOT, "src", f);
+  if (fs.existsSync(from)) fs.copyFileSync(from, path.join(PUB, "src", f));
+}
+
 // 根路径默认进 AI 对话（客人第一眼看到的就是聊天）
 const chat = path.join(PUB, "web", "chat.html");
 if (fs.existsSync(chat)) fs.copyFileSync(chat, path.join(PUB, "index.html"));
