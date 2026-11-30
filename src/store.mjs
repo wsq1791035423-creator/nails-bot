@@ -58,6 +58,13 @@ function readFileJson(file, fallback) {
 }
 
 // ---------- 对外：配置 ----------
+function isEmptyConfig(cfg) {
+  if (!cfg) return true;
+  const hasWeekly = Object.values(cfg.weekly || {}).some((r) => Array.isArray(r) && r.length > 0);
+  const hasExceptions = Object.keys(cfg.exceptions || {}).length > 0;
+  return !hasWeekly && !hasExceptions;
+}
+
 export async function readConfig() {
   if (useKV) {
     const raw = await kvGet("schedule:config");
@@ -67,17 +74,26 @@ export async function readConfig() {
     } catch {
       cfg = null;
     }
+
+    // 还没播种过、或者库里是空的 → 用仓库里的 schedule.json 浇一次
+    const seeded = await kvGet("schedule:seeded");
+    if (!seeded && isEmptyConfig(cfg)) {
+      const seed = readFileJson(CONFIG_FILE, null);
+      if (seed) {
+        const { orders, ...rest } = seed;
+        if (!rest.exceptions) rest.exceptions = {};
+        if (!isEmptyConfig(rest)) {
+          await kvSet("schedule:config", JSON.stringify(rest, null, 2));
+          await kvSet("schedule:seeded", "1");
+          return rest;
+        }
+      }
+      await kvSet("schedule:seeded", "1");
+    }
+
     if (cfg) {
       const { orders, ...rest } = cfg;
       if (!rest.exceptions) rest.exceptions = {};
-      return rest;
-    }
-    // 云端第一次用：拿仓库里的 schedule.json 当种子写进去
-    const seed = readFileJson(CONFIG_FILE, null);
-    if (seed) {
-      const { orders, ...rest } = seed;
-      if (!rest.exceptions) rest.exceptions = {};
-      await kvSet("schedule:config", JSON.stringify(rest, null, 2));
       return rest;
     }
     return { ...DEFAULT_CONFIG, exceptions: {} };
