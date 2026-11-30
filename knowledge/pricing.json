@@ -132,20 +132,27 @@
     },
     {
       "id": "S6",
-      "name": "款式钻/堆钻/浮雕",
-      "per_finger_min": 5,
-      "per_finger_max": 10,
+      "name": "雕花、简单拼钻",
       "extra_min": 20,
-      "needs_confirm": true,
-      "confirm_note": "区间价，按具体款式复杂度定，bot 只能报区间"
+      "per_finger": 5,
+      "full_hand": null,
+      "note": "雕花、简单拼钻都按 5 元一指"
     },
     {
       "id": "S8",
       "name": "复杂晕染（醋酸）",
       "per_finger": 10,
-      "tiers": [{ "fingers": 4, "price": 36 }],
+      "tiers": [
+        {
+          "fingers": 4,
+          "price": 36
+        }
+      ],
       "max_fingers": 4,
-      "only_base": ["B1", "B4"],
+      "only_base": [
+        "B1",
+        "B4"
+      ],
       "extra_min": 25,
       "note": "10 元一指；做满 4 指打包 36 元。最多四指。只能配本甲（B1）或浅贴延长（B4），甲膜和高位半贴撑不住。"
     },
@@ -159,11 +166,36 @@
     }
   ],
   "fees": [
-    { "id": "F1", "name": "断甲修补", "price": 5, "unit": "per_finger" },
-    { "id": "F2", "name": "甲片卸甲", "price": 10, "unit": "per_time" },
-    { "id": "F3", "name": "超长本甲卸甲", "price": 5, "unit": "per_time" },
-    { "id": "F4", "name": "单个手指延长", "price": 5, "unit": "per_finger" },
-    { "id": "F5", "name": "甲片二次利用", "price": 10, "unit": "per_time" }
+    {
+      "id": "F1",
+      "name": "断甲修补",
+      "price": 5,
+      "unit": "per_finger"
+    },
+    {
+      "id": "F2",
+      "name": "甲片卸甲",
+      "price": 10,
+      "unit": "per_time"
+    },
+    {
+      "id": "F3",
+      "name": "超长本甲卸甲",
+      "price": 5,
+      "unit": "per_time"
+    },
+    {
+      "id": "F4",
+      "name": "单个手指延长",
+      "price": 5,
+      "unit": "per_finger"
+    },
+    {
+      "id": "F5",
+      "name": "甲片二次利用",
+      "price": 10,
+      "unit": "per_time"
+    }
   ],
   "rules": {
     "prep_included": "卸本甲免费，不限款式；去死皮、湿处理均已含在基础项目价内",

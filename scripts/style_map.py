@@ -39,7 +39,7 @@ STYLE_TO_SKU = {
 }
 
 # 这些是区间价（5–10 元/指），bot 只能报区间
-NEEDS_CONFIRM_STYLE = {"拼钻", "乳白拼钻", "雕花", "钻球", "款式钻", "堆钻", "浮雕", "醋酸", "贴钻"}
+NEEDS_CONFIRM_STYLE = {"堆钻", "浮雕", "款式钻"}
 
 FIELD_ALIASES = {
     "款式名": "name", "名称": "name", "款式名称": "name",
