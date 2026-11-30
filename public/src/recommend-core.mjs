@@ -23,47 +23,44 @@ export function extendOptions(pricing) {
   }));
 }
 
-// 这些加价项没有整手打包价，是按指计的（报「起价」+ 单价，不报整手总价）
+// 店主定过的规则：
+//  - 文档里写「需要/建议延长」→ 按浅贴延长（B4 89）算；甲膜、高位半贴会单独备注
+//  - 所有做法都按「整手 10 指」算进总价，不再挂「另加」
+//  - 拼钻、雕花 5 元/指；名字里写「全手拼钻 / 复杂拼钻」的按 10 元/指
 const PER_FINGER_SKUS = new Set(["S4", "S5", "S6"]);
 
-/** 按「能确定的部分」估算报价；按指计价的款式单独列出单价 */
 export function priceForStyle(pricing, style, opts = {}) {
-  const baseId = baseForStyle();
-  const ids = style.style_ids || [];
-  // 名字里写了「全手 / 整手」的，按 10 指算（否则按指另计）
-  const fullHand = /全手|整手/.test(style.name || "");
+  const tags = style?.tags || {};
+  const name = style?.name || "";
+  const note = `${tags.note || ""} ${style?.note || ""}`;
+  const needExtend = tags.extend === "需要" || tags.extend === "建议延长";
 
-  const fixed = ids.filter((id) => fullHand || !PER_FINGER_SKUS.has(id));
-  const perFinger = fullHand ? [] : ids.filter((id) => PER_FINGER_SKUS.has(id));
-
-  // 同一组的做法（法式/波点/腮红…）在推荐里默认「搭配着做满整手」，只传一次 10 指
-  const seenGroups = new Set();
-  const fixedDedup = [];
-  for (const id of fixed) {
-    const sku = pricing.styles.find((s) => s.id === id);
-    if (sku?.group) {
-      if (seenGroups.has(sku.group)) continue;
-      seenGroups.add(sku.group);
-    }
-    fixedDedup.push(id);
+  // 甲膜 / 高位半贴 写在名字或备注里就按那档算，其余延长一律浅贴
+  let baseId = opts.baseId || null;
+  if (!baseId) {
+    if (/甲膜/.test(name + note)) baseId = "B2";
+    else if (/高位半贴/.test(name + note)) baseId = "B3";
+    else baseId = needExtend ? "B4" : "B1";
   }
+
+  // 复杂拼钻：全手拼钻 / 复杂拼钻 → 10 元一指
+  const complexBead = /全手拼钻|复杂拼钻/.test(name);
+  let ids = [...(style.style_ids || [])];
+  if (complexBead) ids = ids.map((id) => (id === "S6" ? "S6C" : id));
+
+  const fingers = 10;
+  // 按指计的做法默认只做 2 根；名字写「全手/整手/复杂」的才算满 10 根
+  const fingerOf = (id) => {
+    if (id === "S6" || id === "S6C") return complexBead ? 10 : 2;
+    if (id === "S5") return /全手|整手/.test(style.name || "") ? 10 : 2;
+    return fingers;
+  };
 
   const result = quote(pricing, {
     baseId,
-    styles: fixedDedup.map((id) => ({ id, fingers: 10 })),
+    styles: ids.map((id) => ({ id, fingers: fingerOf(id) })),
     returning: !!opts.returning,
   });
-
-  // 同组做法（法式+波点+腮红…）可能各自做满整手，价格会叠加 → 给出的上限
-  let totalMax = result.totalMax;
-  if (fixed.length > fixedDedup.length) {
-    const rMax = quote(pricing, {
-      baseId,
-      styles: fixed.map((id) => ({ id, fingers: 10 })),
-      returning: !!opts.returning,
-    });
-    totalMax = rMax.totalMax;
-  }
 
   // 明细里用「实际做法」代替打包类名
   if (result.lines && style.style_labels) {
@@ -74,30 +71,15 @@ export function priceForStyle(pricing, style, opts = {}) {
     }
   }
 
-  const extras = perFinger.map((id) => {
-    const sku = pricing.styles.find((s) => s.id === id);
-    if (!sku) return "";
-    const min = sku.per_finger_min ?? sku.per_finger;
-    const max = sku.per_finger_max ?? sku.per_finger;
-    const range = min == null ? "" : min === max ? `${min}` : `${min}–${max}`;
-    return `${sku.name} ${range} 元/指`;
-  }).filter(Boolean);
-
-  // 店主已经定过价的款式，直接用确认价（含在明细里标出来）
+  // 店主已经定过价的款式，直接用确认价
   const confirmed = opts.confirmedPrice != null ? Number(opts.confirmedPrice) : null;
   if (confirmed != null && Number.isFinite(confirmed) && confirmed >= 0) {
-    const r2 = quote(pricing, {
-      baseId,
-      styles: fixedDedup.map((id) => ({ id, fingers: 10 })),
-      returning: false,
-    });
-    const lines =
-      confirmed === r2.totalMin
-        ? r2.lines
-        : [{ label: "款式定价", note: "含本甲，店主已确认", amount: `¥${confirmed}` }];
     return {
-      ...r2,
-      lines,
+      ...result,
+      lines:
+        confirmed === result.totalMin
+          ? result.lines
+          : [{ label: "款式定价", note: "店主已确认", amount: `¥${confirmed}` }],
       totalMin: confirmed,
       totalMax: confirmed,
       totalText: `¥${confirmed}`,
@@ -112,16 +94,12 @@ export function priceForStyle(pricing, style, opts = {}) {
 
   return {
     ...result,
-    totalMax,
-    totalText: result.cancelled
-      ? "订单取消"
-      : result.totalMin === totalMax
-        ? `¥${result.totalMin}`
-        : `¥${result.totalMin}–${totalMax}`,
+    totalMax: result.totalMin,
+    totalText: result.cancelled ? "订单取消" : `¥${result.totalMin}`,
     baseId,
-    perFinger,
-    extraText: extras.join("；"),
-    isFrom: perFinger.length > 0,
+    perFinger: [],
+    extraText: "",
+    isFrom: false,
     extendOptions: extendOptions(pricing),
     confirmedPrice: null,
   };
