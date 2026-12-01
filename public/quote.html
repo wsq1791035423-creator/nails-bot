@@ -19,6 +19,7 @@
     max-width: 1120px;
     margin: 0 auto;
   }
+  .eyebrow { font-size: 11px; letter-spacing: .25em; color: var(--purple-mid); text-transform: uppercase; margin-bottom: 8px; }
   header h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: .5px; }
   header p { margin: 0; color: var(--muted); font-size: 13px; }
   nav { margin-top: 10px; display: flex; gap: 16px; font-size: 13px; }
@@ -166,14 +167,14 @@
 </head>
 <body>
 <header>
-  <h1>美甲报价器</h1>
+  <div class="eyebrow">Price List</div><h1>美甲报价器</h1>
   <p>选项目 → 拖手指数 → 实时出价。价格来自 knowledge/pricing.json，改价只改那一个文件。</p>
-  <nav>
-    <a href="/web/chat.html">AI 对话</a>
-    <a href="/web/styles.html">款式</a>
-    <a href="/web/" class="on">报价器</a>
-    <a href="/web/schedule.html">档期管理</a>
-      </nav>
+    <nav>
+    <a href="/web/chat.html" data-page="chat">AI 对话</a>
+    <a href="/web/styles.html" data-page="styles">款式</a>
+    <a href="/web/" data-page="quote" class="on">报价器</a>
+    <a href="/web/schedule.html" data-page="schedule">档期管理</a>
+  </nav>
 </header>
 
 <div class="wrap">
