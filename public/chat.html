@@ -189,7 +189,7 @@
 <body>
 
 <header class="topbar">
-  <div class="logo">💅</div>
+  <div class="logo">✨</div>
   <div class="brand-text">
     <b>美甲预约</b>
     <span>和美甲师聊聊</span>
@@ -198,14 +198,14 @@
     <a href="/web/chat.html" class="on">AI 对话</a>
     <a href="/web/styles.html">款式</a>
     <a href="/web/">报价器</a>
-    <a href="/web/schedule.html">档期</a>
+    <a href="/web/schedule.html">档期管理</a>
   </nav>
 </header>
 
 <div class="welcome" id="welcome">
   <div class="welcome-inner">
     <div class="hello">
-      <div class="hello-avatar">💅</div>
+      <div class="hello-avatar">✨</div>
       <h1>美甲预约</h1>
       <p>和美甲师聊聊，看款式，约时间</p>
     </div>
@@ -306,7 +306,7 @@ function addTyping() {
   const el = document.createElement("div");
   el.className = "typing";
   el.id = "typing";
-  el.innerHTML = `<div class="avatar">💅</div><span class="dots"><i></i><i></i><i></i></span>`;
+  el.innerHTML = `<div class="avatar">✨</div><span class="dots"><i></i><i></i><i></i></span>`;
   $("chat").appendChild(el);
   $("chat").scrollTop = $("chat").scrollHeight;
 }
@@ -319,7 +319,7 @@ function showLimit(message) {
   enterChat();
   const wrap = document.createElement("div");
   wrap.className = "msg bot";
-  wrap.innerHTML = `<div class="avatar">💅</div><div class="bubble limit">${esc(message)}</div>`;
+  wrap.innerHTML = `<div class="avatar">✨</div><div class="bubble limit">${esc(message)}</div>`;
   $("chat").appendChild(wrap);
   $("chat").scrollTop = $("chat").scrollHeight;
 
