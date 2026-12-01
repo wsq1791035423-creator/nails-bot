@@ -5,139 +5,179 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>款式 · 美甲</title>
 <style>
-  :root { --ink: #1C1C1E; --muted: #8E8E93; --line: #e8e4de; --accent: #8b5cf6; }
+  :root {
+    --ink: #3d3850;
+    --muted: #a09bad;
+    --line: #ebe6f0;
+    --bg: #fdfcfe;
+    --card: #fff;
+    --purple: #8b5cf6;
+    --purple-light: #f3effb;
+    --purple-mid: #b9a3e8;
+    --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: #fff; color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* 顶部：极简单行 */
+  /* 顶部 */
   header {
-    position: sticky; top: 0; z-index: 30;
-    background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
-    padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+    padding: 60px 20px 40px;
+    text-align: center;
   }
-  .logo { font-size: 13px; font-weight: 700; letter-spacing: .5px; }
-  .nav { margin-left: auto; display: flex; gap: 4px; }
-  .nav a {
-    font-size: 12px; text-decoration: none; color: var(--muted); padding: 5px 11px;
-    border-radius: 999px; border: 1px solid transparent;
+  .eyebrow {
+    font-size: 11px; letter-spacing: .25em; color: var(--purple-mid);
+    text-transform: uppercase; margin-bottom: 12px;
   }
-  .nav a.on { background: #000; color: #fff; font-weight: 600; }
-  .search {
-    width: 170px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
-    font: inherit; font-size: 12px; background: #faf9f7;
+  h1 {
+    margin: 0; font-family: var(--serif);
+    font-size: clamp(26px, 5vw, 40px); font-weight: 400; letter-spacing: .02em;
   }
-  .search:focus { outline: none; border-color: var(--ink); background: #fff; }
-
-  /* 大图首屏 */
-  .hero {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 2px;
-    background: var(--line);
+  .sub {
+    margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.7;
   }
-  .hero-main { grid-column: 1 / -1; aspect-ratio: 16/10; overflow: hidden; }
-  .hero-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .hero-sub { aspect-ratio: 4/3; overflow: hidden; }
-  .hero-sub img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  /* 信息条 */
-  .info {
-    padding: 14px 16px 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  nav {
+    margin-top: 32px; display: inline-flex; gap: 2px;
+    background: var(--purple-light); border-radius: 999px; padding: 4px;
   }
-  .info h1 { margin: 0; font-size: 18px; font-weight: 700; }
-  .info .cnt { font-size: 12px; color: var(--muted); }
-  .info .pick {
-    margin-left: auto; border: none; background: none; cursor: pointer;
-    font-size: 12px; color: var(--accent); font-weight: 600; padding: 0;
+  nav a {
+    font-size: 12.5px; text-decoration: none; color: var(--muted);
+    padding: 8px 18px; border-radius: 999px; transition: .2s;
   }
-
-  /* 网格：大图为主 */
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
-  .item { position: relative; cursor: pointer; background: #f5f4f0; overflow: hidden; }
-  .item .thumb { aspect-ratio: 3/4; }
-  .item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
-  .item:hover img { transform: scale(1.02); }
-  .item .meta {
-    position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px 9px;
-    background: linear-gradient(to top, rgba(0,0,0,.62), transparent);
-    color: #fff; display: flex; align-items: baseline; justify-content: space-between;
-  }
-  .item .nm { font-size: 12px; font-weight: 600; letter-spacing: .2px; }
-  .item .price { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .item .badge {
-    position: absolute; top: 8px; left: 8px; z-index: 2;
-    background: #fff; color: #000; font-size: 10px; font-weight: 700; padding: 3px 8px;
-    border-radius: 999px;
-  }
+  nav a.on { background: var(--purple); color: #fff; }
+  nav a:hover:not(.on) { color: var(--purple); }
 
   /* 筛选 */
-  .filter { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px 12px; scrollbar-width: none; }
-  .filter::-webkit-scrollbar { display: none; }
+  .filter {
+    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+    padding: 0 20px 30px;
+  }
   .chip {
-    white-space: nowrap; border: 1px solid var(--line); background: #fff;
-    border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12px;
-    color: #6b6478; cursor: pointer; flex-shrink: 0;
+    border: none; background: none; font: inherit; font-size: 12px;
+    color: var(--muted); cursor: pointer; padding: 4px 10px;
+    border-bottom: 1px solid transparent; transition: .2s;
   }
-  .chip.on { background: #000; color: #fff; border-color: #000; }
+  .chip.on { color: var(--ink); border-bottom-color: var(--ink); }
+  .chip:hover { color: var(--ink); }
 
-  /* 偏好面板（收起） */
-  .panel {
-    background: #fff; border-bottom: 1px solid var(--line); overflow: hidden;
-    max-height: 0; opacity: 0; transition: .25s;
+  /* 网格 */
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 80px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 20px;
   }
-  .panel.open { max-height: 900px; opacity: 1; }
-  .panel-in { padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .step-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .item {
+    cursor: pointer; opacity: 0; transform: translateY(12px);
+    animation: fadeUp .5s ease forwards;
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .thumb {
+    aspect-ratio: 3/4; overflow: hidden; border-radius: 4px;
+    background: #f5f3f7;
+  }
+  .thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .5s ease;
+  }
+  .item:hover .thumb img { transform: scale(1.04); }
+  .meta {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-top: 12px; padding: 0 2px;
+  }
+  .nm { font-size: 13px; font-weight: 500; letter-spacing: .02em; }
+  .price {
+    font-family: var(--serif); font-size: 14px; font-weight: 600;
+    color: var(--purple); font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    color: var(--purple);
+  }
+
+  /* 推荐面板 */
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 0 20px; margin-bottom: 30px; overflow: hidden;
+    max-height: 0; opacity: 0; transition: .3s;
+  }
+  .panel.open { max-height: 800px; opacity: 1; padding: 24px 20px; margin-bottom: 30px; }
+  .panel-in { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step-title {
+    font-size: 11px; letter-spacing: .1em; color: var(--muted);
+    margin-bottom: 10px; text-transform: uppercase;
+  }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip-big {
-    border: 1px solid var(--line); background: #fff; border-radius: 8px;
-    padding: 7px 12px; font: inherit; font-size: 12px; color: #6b6478; cursor: pointer;
+    border: 1px solid var(--line); background: none; border-radius: 999px;
+    padding: 7px 14px; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer;
+    transition: .2s;
   }
-  .chip-big.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip-big.on { background: var(--purple); color: #fff; border-color: var(--purple); }
   .range-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .range-row input[type=range] { flex: 1; accent-color: var(--ink); }
-  .panel-foot { display: flex; gap: 8px; justify-content: flex-end; padding: 0 16px 16px; }
+  .range-row input[type=range] { flex: 1; accent-color: var(--purple); }
+  .panel-foot { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+  .btn {
+    border: none; border-radius: 999px; padding: 10px 28px;
+    font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .btn.primary { background: var(--purple); color: #fff; }
+  .btn.ghost { background: none; color: var(--muted); border: 1px solid var(--line); }
+
+  /* 搜索 */
+  .search-wrap { text-align: center; margin: 0 auto 20px; max-width: 320px; }
+  .search {
+    width: 100%; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line);
+    font: inherit; font-size: 13px; background: var(--card);
+  }
+  .search:focus { outline: none; border-color: var(--purple-mid); }
 
   /* 弹层 */
   .overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(4px);
-    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    position: fixed; inset: 0; background: rgba(30,26,40,.5); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
   }
   .overlay.on { display: flex; }
   .modal {
-    background: #fff; border-radius: 16px; max-width: 500px; width: 100%;
+    background: #fff; border-radius: 20px; max-width: 480px; width: 100%;
     max-height: 88vh; overflow: auto; position: relative;
+    box-shadow: 0 20px 60px rgba(139,92,246,.15);
   }
-  .modal img { width: 100%; display: block; border-radius: 16px 16px 0 0; }
-  .mbody { padding: 16px 18px 20px; }
-  .mbody h2 { margin: 0 0 8px; font-size: 17px; }
-  .mprice { font-size: 19px; font-weight: 800; margin-bottom: 10px; }
-  .row { font-size: 13px; line-height: 1.85; color: #4b4560; }
-  .row b { color: var(--muted); font-weight: 500; margin-right: 6px; }
+  .modal img { width: 100%; display: block; border-radius: 20px 20px 0 0; }
+  .mbody { padding: 20px 24px 28px; }
+  .mbody h2 { margin: 0 0 8px; font-size: 18px; font-family: var(--serif); }
+  .mprice {
+    font-size: 22px; font-weight: 700; color: var(--purple); margin-bottom: 14px;
+    font-family: var(--serif);
+  }
+  .row { font-size: 13px; line-height: 1.9; color: #5a5470; }
+  .row b { color: var(--muted); font-weight: 500; margin-right: 8px; }
   .close {
-    position: absolute; right: 10px; top: 10px; width: 30px; height: 30px; border-radius: 50%;
-    border: none; background: rgba(0,0,0,.4); color: #fff; font-size: 16px; cursor: pointer;
+    position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; border-radius: 50%;
+    border: none; background: rgba(255,255,255,.9); color: var(--ink); font-size: 16px; cursor: pointer;
   }
-  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; padding: 50px 0; }
 
-  @media (max-width: 720px) {
-    .grid { grid-template-columns: repeat(3, 1fr); }
-    .hero { grid-template-columns: 1fr; }
-    .hero-sub { display: none; }
-    .panel-in { grid-template-columns: 1fr; gap: 14px; }
-    .item .tags { display: none; }
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 60px 0; }
+  .empty span { display: block; margin-top: 6px; font-size: 12px; opacity: .7; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
+    .panel-in { grid-template-columns: 1fr; gap: 16px; }
+    header { padding: 40px 16px 28px; }
   }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">美甲 · 款式</div>
-  <input class="search" id="q" placeholder="搜款式、颜色、做法…">
-  <nav class="nav">
+  <div class="eyebrow">Nail Collection</div>
+  <h1>美甲 · 款式</h1>
+  <div class="sub">挑一款喜欢的，点开看细节。</div>
+  <nav>
     <a href="/web/chat.html">AI 对话</a>
     <a href="/web/styles.html" class="on">款式</a>
     <a href="/web/">报价器</a>
@@ -145,13 +185,8 @@
   </nav>
 </header>
 
-<!-- 首屏大图 -->
-<div class="hero" id="hero"></div>
-
-<div class="info">
-  <h1 id="headTitle">全部款式</h1>
-  <span class="cnt" id="cnt"></span>
-  <button class="pick" id="pickBtn">帮我挑三款</button>
+<div class="search-wrap">
+  <input class="search" id="q" placeholder="搜款式、颜色、做法…">
 </div>
 
 <div class="filter" id="chips"></div>
@@ -219,13 +254,15 @@
     </div>
   </div>
   <div class="panel-foot">
-    <button class="chip-big" id="resetBtn">清空</button>
-    <button class="chip-big" id="applyBtn" style="background:#000;color:#fff;border-color:#000">看结果</button>
+    <button class="btn ghost" id="resetBtn">清空</button>
+    <button class="btn primary" id="applyBtn">看结果</button>
   </div>
 </div>
 
-<div class="grid" id="grid"></div>
-<div class="empty" id="empty" style="display:none">没找到匹配的款式，换个词试试</div>
+<div class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">没找到匹配的款式<span>换个词试试</span></div>
+</div>
 
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
 
@@ -234,38 +271,24 @@ import { recommend, priceForStyle } from "/src/recommend-core.mjs";
 
 const $ = (id) => document.getElementById(id);
 let PRICING = null, STYLES = [], STYLE_PRICES = {};
-let picked = [];
-let filter = "全部";
+let picked = [], filter = "全部";
 const sel = { skin: "", length: "", occasion: "", keywords: [], extend: "any", budget: 80 };
 
-/* ---------- 价格 ---------- */
 function priceOf(d) {
   const p = priceForStyle(PRICING, d, { confirmedPrice: STYLE_PRICES[d.id] });
   return p.totalText + (p.extraText ? `（另加 ${p.extraText}）` : "");
 }
 
-/* ---------- 筛选 ---------- */
 function matchesKw(d, kw) {
   if (!kw) return true;
   const t = d.tags || {};
-  const hay = [d.name, t.color, ...(t.style || []), ...(t.vibe || []), t.length, t.skin_effect, ...(t.occasion || [])]
+  const hay = [d.name, t.color, ...(t.style||[]), ...(t.vibe||[]), t.length, t.skin_effect, ...(t.occasion||[])]
     .filter(Boolean).join(" ").toLowerCase();
   return hay.includes(kw.toLowerCase());
 }
 function matchesFilter(d, f) {
   if (f === "全部") return true;
   return (d.tags.style || []).includes(f) || (d.tags.vibe || []).includes(f);
-}
-
-/* ---------- 渲染 ---------- */
-function renderHero() {
-  const imgs = STYLES.slice(0, 3).map((s) => s.img).filter(Boolean);
-  if (!imgs.length) return "";
-  return `
-    <div class="hero-main"><img src="${imgs[0]}" alt=""></div>
-    ${imgs[1] ? `<div class="hero-sub"><img src="${imgs[1]}" alt=""></div>` : ""}
-    ${imgs[2] ? `<div class="hero-sub"><img src="${imgs[2]}" alt=""></div>` : ""}
-  `;
 }
 
 function renderChips() {
@@ -283,16 +306,12 @@ function render() {
   if (picked.length) {
     const pickSet = new Set(picked);
     list.sort((a, b) => (pickSet.has(b.id) ? 1 : 0) - (pickSet.has(a.id) ? 1 : 0));
-    $("headTitle").textContent = "给你挑的三款";
-  } else {
-    $("headTitle").textContent = filter === "全部" ? "全部款式" : filter;
   }
 
-  $("cnt").textContent = `共 ${list.length} 款`;
-  $("grid").innerHTML = list.map((d) => {
+  $("grid").innerHTML = list.map((d, i) => {
     const idx = picked.indexOf(d.id);
     return `
-    <div class="item" data-id="${d.id}">
+    <div class="item" data-id="${d.id}" style="animation-delay:${i * 40}ms">
       ${idx >= 0 ? `<div class="badge">推荐 ${idx + 1}</div>` : ""}
       <div class="thumb">${d.img ? `<img src="${d.img}" loading="lazy" alt="${d.name}">` : ""}</div>
       <div class="meta">
@@ -304,7 +323,6 @@ function render() {
   $("empty").style.display = list.length ? "none" : "block";
 }
 
-/* ---------- 推荐 ---------- */
 function apply() {
   picked = recommend(PRICING, STYLES, {
     skin: sel.skin, length: sel.length, occasion: sel.occasion,
@@ -315,7 +333,6 @@ function apply() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* ---------- 弹层 ---------- */
 function openModal(d) {
   const t = d.tags || {};
   $("modal").innerHTML = `
@@ -344,7 +361,6 @@ $("grid").onclick = (e) => {
 };
 $("overlay").onclick = (e) => { if (e.target === $("overlay")) $("overlay").classList.remove("on"); };
 
-/* ---------- 交互 ---------- */
 $("q").oninput = render;
 $("chips").onclick = (e) => {
   const c = e.target.closest(".chip");
@@ -353,8 +369,6 @@ $("chips").onclick = (e) => {
   renderChips();
   render();
 };
-$("pickBtn").onclick = () => $("panel").classList.toggle("open");
-$("applyBtn").onclick = apply;
 
 for (const [id, key] of [["skin","skin"],["length","length"],["occasion","occasion"],["extend","extend"]]) {
   $(id).onclick = (e) => {
@@ -374,6 +388,7 @@ $("budget").oninput = (e) => {
   sel.budget = Number(e.target.value);
   $("budgetVal").innerHTML = `${sel.budget}<small> 元</small>`;
 };
+$("applyBtn").onclick = apply;
 $("resetBtn").onclick = () => {
   sel.skin = ""; sel.length = ""; sel.occasion = ""; sel.keywords = []; sel.extend = "any"; sel.budget = 80;
   ["skin","length","occasion","extend"].forEach((id) => [...$(id).children].forEach((c, i) => c.classList.toggle("on", i === 0)));
@@ -384,7 +399,6 @@ $("resetBtn").onclick = () => {
   render();
 };
 
-/* ---------- 启动 ---------- */
 (async function init() {
   try {
     const [pricing, text, priceData] = await Promise.all([
@@ -396,7 +410,6 @@ $("resetBtn").onclick = () => {
     STYLE_PRICES = priceData.prices || {};
     STYLES = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
     renderChips();
-    $("hero").innerHTML = renderHero();
     render();
   } catch (e) {
     $("grid").innerHTML = `<div class="empty">加载失败：${e.message}</div>`;
