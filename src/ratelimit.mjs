@@ -7,7 +7,7 @@ import { useKV } from "./store.mjs";
 const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 
-export const DAILY_LIMIT = Number(process.env.DAILY_CHAT_LIMIT || 50);
+export const DAILY_LIMIT = Number(process.env.DAILY_CHAT_LIMIT || 5);
 
 // 本地内存兜底
 const mem = new Map();
