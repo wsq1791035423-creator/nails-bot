@@ -92,11 +92,11 @@
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
   .item {
-    background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
     overflow: hidden; cursor: pointer; transition: .18s; position: relative;
   }
-  .item:hover { border-color: #cbb8f5; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139,92,246,.13); }
-  .item.pick { border-color: var(--purple); box-shadow: 0 6px 18px rgba(139,92,246,.2); }
+  .item:hover { border-color: #d0c9e0; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(139,92,246,.1); }
+  .item.pick { border-color: var(--purple); box-shadow: 0 4px 14px rgba(139,92,246,.18); }
   .badge {
     position: absolute; left: 8px; top: 8px; z-index: 2;
     background: var(--purple); color: #fff; font-size: 11px; font-weight: 700;
@@ -105,13 +105,13 @@
   .thumb { aspect-ratio: 1/1; background: #f3eefb; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .body { padding: 9px 11px 11px; }
-  .nm { font-size: 13.5px; font-weight: 600; line-height: 1.35; margin-bottom: 4px; }
-  .price { font-size: 13px; font-weight: 700; color: var(--purple-deep); }
-  .price.dim { font-weight: 500; color: var(--muted); font-size: 11.5px; }
-  .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .nm { font-size: 13px; font-weight: 600; line-height: 1.35; margin-bottom: 3px; letter-spacing: -.1px; }
+  .price { font-size: 14px; font-weight: 800; color: #1C1C1E; }
+  .price.dim { font-weight: 600; color: var(--muted); font-size: 12px; }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
   .tag {
-    font-size: 10.5px; color: #7a7290; background: #f6f2fd;
-    padding: 2px 7px; border-radius: 999px;
+    font-size: 10px; color: #7a7290; background: #f4f2fa;
+    padding: 2px 6px; border-radius: 6px;
   }
   .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 40px 0; }
 
@@ -136,7 +136,10 @@
     border: none; background: rgba(0,0,0,.45); color: #fff; font-size: 18px; cursor: pointer;
   }
   @media (max-width: 520px) {
-    .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .body { padding: 7px 9px 9px; }
+    .nm { font-size: 12px; }
+    .tags { display: none; }
   }
 </style>
 </head>
