@@ -14,18 +14,28 @@
     font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  header {
-    padding: 28px 20px 8px;
-    max-width: 1120px;
-    margin: 0 auto;
+    .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(253,252,254,.9); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 20px; display: flex; align-items: center;
   }
-  .eyebrow { font-size: 11px; letter-spacing: .25em; color: var(--purple-mid); text-transform: uppercase; margin-bottom: 8px; }
-  header h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: .5px; }
-  header p { margin: 0; color: var(--muted); font-size: 13px; }
-  nav { margin-top: 10px; display: flex; gap: 16px; font-size: 13px; }
-  nav a { color: var(--muted); text-decoration: none; }
+  .logo-area { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--purple-light); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--purple); font-size: 16px;
+  }
+  .logo-text b { display: block; font-size: 14px; font-family: var(--serif); font-weight: 500; }
+  .logo-text span { font-size: 11px; color: var(--muted); display: block; }
+  nav { margin-left: auto; display: flex; gap: 4px; }
+  nav a {
+    font-size: 12px; text-decoration: none; color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; transition: .15s;
+  }
   nav a:hover { color: var(--purple); }
-  nav a.on { color: var(--purple); font-weight: 600; }
+  nav a.on { background: var(--purple-light); color: var(--purple-deep); font-weight: 500; }
   .wrap {
     max-width: 1120px;
     margin: 0 auto;
@@ -166,10 +176,15 @@
 </style>
 </head>
 <body>
-<header>
-  <div class="eyebrow">Price List</div><h1>美甲报价器</h1>
-  <p>选项目 → 拖手指数 → 实时出价。价格来自 knowledge/pricing.json，改价只改那一个文件。</p>
-    <nav>
+<header class="topbar">
+  <div class="logo-area">
+    <div class="logo-mark">✦</div>
+    <div class="logo-text">
+      <b>美甲报价器</b>
+      <span>选项目 → 拖手指数 → 实时出价</span>
+    </div>
+  </div>
+  <nav>
     <a href="/web/chat.html" data-page="chat">AI 对话</a>
     <a href="/web/styles.html" data-page="styles">款式</a>
     <a href="/web/" data-page="quote" class="on">报价器</a>

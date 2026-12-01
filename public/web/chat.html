@@ -36,17 +36,27 @@
     border-bottom: 1px solid var(--line);
     padding: 14px 20px; display: flex; align-items: center; gap: 12px;
   }
-  .logo { width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0; background: var(--purple-light); display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); color: var(--purple); }
+    .logo-area { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--purple-light); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--purple); font-size: 16px;
+  }
+  .logo-text b { display: block; font-size: 14px; font-family: var(--serif); font-weight: 500; }
+  .logo-text span { font-size: 11px; color: var(--muted); display: block; }
+  @media (max-width: 620px) { .logo-text span { display: none; } }
   .brand-text { min-width: 0; }
   .brand-text b { display: block; font-size: 14px; font-family: var(--serif); font-weight: 500; }
   .brand-text span { font-size: 11px; color: var(--muted); display: block; }
-  .topnav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
-  .topnav a {
+    nav { margin-left: auto; display: flex; gap: 4px; }
+  nav a {
     font-size: 12px; text-decoration: none; color: var(--muted);
-    padding: 5px 12px; border-radius: 999px; transition: .15s;
+    padding: 6px 12px; border-radius: 999px; transition: .15s;
   }
-  .topnav a:hover { color: var(--purple); }
-  .topnav a.on { background: var(--purple-light); color: var(--purple-deep); font-weight: 500; }
+  nav a:hover { color: var(--purple); }
+  nav a.on { background: var(--purple-light); color: var(--purple-deep); font-weight: 500; }
+  @media (max-width: 620px) { nav a { padding: 4px 9px; font-size: 11.5px; } }
   @media (max-width: 620px) {
     .topnav a { padding: 4px 9px; font-size: 11.5px; }
     .brand-text span { display: none; }
@@ -184,12 +194,14 @@
 <body>
 
 <header class="topbar">
-  <div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
-  <div class="brand-text">
-    <b>美甲预约</b>
-    <span>和美甲师聊聊</span>
+  <div class="logo-area">
+    <div class="logo-mark">✦</div>
+    <div class="logo-text">
+      <b>美甲预约</b>
+      <span>和美甲师聊聊</span>
+    </div>
   </div>
-    <nav>
+  <nav>
     <a href="/web/chat.html" data-page="chat" class="on">AI 对话</a>
     <a href="/web/styles.html" data-page="styles">款式</a>
     <a href="/web/" data-page="quote">报价器</a>
