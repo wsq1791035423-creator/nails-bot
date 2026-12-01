@@ -24,23 +24,23 @@ export function extendOptions(pricing) {
 }
 
 // 店主定过的规则：
-//  - 文档里写「需要/建议延长」→ 按浅贴延长（B4 89）算；甲膜、高位半贴会单独备注
-//  - 所有做法都按「整手 10 指」算进总价，不再挂「另加」
-//  - 拼钻、雕花 5 元/指；名字里写「全手拼钻 / 复杂拼钻」的按 10 元/指
+//  - 默认按本甲（B1）报；延长由客人自己选，不自动加
+//  - 只有名字/备注/文档里明确写了「甲膜」「高位半贴」的，才按那档算
+//  - 所有做法都按整手算进总价，不再挂「另加」
+//  - 拼钻、雕花 5 元/指；名字写「全手拼钻 / 复杂拼钻」按 10 元/指
 const PER_FINGER_SKUS = new Set(["S4", "S5", "S6"]);
 
 export function priceForStyle(pricing, style, opts = {}) {
   const tags = style?.tags || {};
   const name = style?.name || "";
-  const note = `${tags.note || ""} ${style?.note || ""}`;
-  const needExtend = tags.extend === "需要" || tags.extend === "建议延长";
+  const note = `${tags.note || ""} ${style?.note || ""} ${tags.extend || ""}`;
 
-  // 甲膜 / 高位半贴 写在名字或备注里就按那档算，其余延长一律浅贴
+  // 甲膜 / 高位半贴 写了就按那档，其余一律本甲（延长让客人自己选）
   let baseId = opts.baseId || null;
   if (!baseId) {
     if (/甲膜/.test(name + note)) baseId = "B2";
     else if (/高位半贴/.test(name + note)) baseId = "B3";
-    else baseId = needExtend ? "B4" : "B1";
+    else baseId = "B1";
   }
 
   // 复杂拼钻：全手拼钻 / 复杂拼钻 → 10 元一指
