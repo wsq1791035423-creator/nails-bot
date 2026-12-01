@@ -6,15 +6,24 @@
 <title>档期管理 · 美甲</title>
 <style>
   :root {
-    --bg: #f7f4fc; --card: #fff; --ink: #2c2733; --muted: #857d94;
-    --line: #e7e1f2; --purple: #8b5cf6; --purple-deep: #6d3fd4;
-    --purple-soft: #ede4fb; --ok: #2f9e6e; --ok-bg: #e7f6ef;
+    --ink: #3d3850;
+    --muted: #a09bad;
+    --line: #ebe6f0;
+    --bg: #fdfcfe;
+    --card: #fff;
+    --purple: #8b5cf6;
+    --purple-light: #f3effb;
+    --purple-mid: #b9a3e8;
+    --purple-deep: #6d43d6;
+    --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ok: #2f9e6e; --ok-bg: #e7f6ef;
     --danger: #c0455e; --danger-bg: #fdecef; --warn: #8a6a12; --warn-bg: #fbf3e2;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); color: var(--ink);
+    font: 14px/1.6 var(--sans);
     -webkit-font-smoothing: antialiased; padding-bottom: 60px;
   }
   .topbar {
@@ -39,11 +48,11 @@
   .topnav a.on { background: var(--purple-soft); color: var(--purple-deep); font-weight: 600; }
 
   .wrap { max-width: 960px; margin: 0 auto; padding: 22px 20px 0; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  h1 { font-size: 22px; font-family: var(--serif); font-weight: 400; letter-spacing: .02em; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 20px; }
 
   .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
     padding: 18px 20px; margin-bottom: 18px;
     box-shadow: 0 2px 12px rgba(109,63,212,.05);
   }
