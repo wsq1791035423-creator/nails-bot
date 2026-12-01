@@ -5,262 +5,243 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>款式 · 美甲</title>
 <style>
-  :root {
-    --purple: #8b5cf6;
-    --purple-deep: #6d43d6;
-    --bg: #faf8ff;
-    --card: #fff;
-    --line: #ece7f6;
-    --muted: #8b849b;
-    --ink: #2d2838;
-  }
+  :root { --ink: #1C1C1E; --muted: #8E8E93; --line: #e8e4de; --accent: #8b5cf6; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
+    margin: 0; background: #fff; color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
+
+  /* 顶部：极简单行 */
   header {
-    background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 55%, #c4b5fd 100%);
-    color: #fff; padding: 26px 18px 22px;
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px; display: flex; align-items: center; gap: 12px;
   }
-  .hero-inner { max-width: 1080px; margin: 0 auto; }
-  h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: .5px; }
-  .sub { font-size: 13px; opacity: .93; line-height: 1.6; }
-  nav { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
-  nav a {
-    color: #fff; text-decoration: none; font-size: 13px; padding: 6px 13px;
-    border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(6px);
+  .logo { font-size: 13px; font-weight: 700; letter-spacing: .5px; }
+  .nav { margin-left: auto; display: flex; gap: 4px; }
+  .nav a {
+    font-size: 12px; text-decoration: none; color: var(--muted); padding: 5px 11px;
+    border-radius: 999px; border: 1px solid transparent;
   }
-  nav a.on { background: #fff; color: var(--purple-deep); font-weight: 600; }
-
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 16px 70px; }
-
-  .toolbar {
-    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 12px 14px; margin-bottom: 12px;
-  }
+  .nav a.on { background: #000; color: #fff; font-weight: 600; }
   .search {
-    flex: 1 1 220px; min-width: 160px; padding: 9px 13px; border-radius: 11px;
-    border: 1.5px solid var(--line); font: inherit; font-size: 13.5px; background: #fff;
+    width: 170px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+    font: inherit; font-size: 12px; background: #faf9f7;
   }
-  .search:focus { outline: none; border-color: var(--purple); }
-  .btn {
-    border: none; cursor: pointer; border-radius: 11px; padding: 10px 16px;
-    font: inherit; font-size: 13.5px; font-weight: 600;
-    background: var(--purple); color: #fff; white-space: nowrap;
-  }
-  .btn.ghost { background: #fff; color: var(--purple-deep); border: 1.5px solid var(--line); }
-  .btn.on { background: var(--purple-deep); }
+  .search:focus { outline: none; border-color: var(--ink); background: #fff; }
 
-  /* 偏好面板 */
-  .panel {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 0 14px; margin-bottom: 12px; overflow: hidden;
-    max-height: 0; opacity: 0; transition: .28s;
+  /* 大图首屏 */
+  .hero {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 2px;
+    background: var(--line);
   }
-  .panel.open { max-height: 1400px; opacity: 1; padding: 14px; margin-bottom: 12px; }
-  .step { margin-bottom: 14px; }
-  .step:last-of-type { margin-bottom: 6px; }
-  .step-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-  .step-no {
-    width: 18px; height: 18px; border-radius: 50%; background: #f1ecfa; color: var(--purple-deep);
-    font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+  .hero-main { grid-column: 1 / -1; aspect-ratio: 16/10; overflow: hidden; }
+  .hero-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-sub { aspect-ratio: 4/3; overflow: hidden; }
+  .hero-sub img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* 信息条 */
+  .info {
+    padding: 14px 16px 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
   }
-  .step-title { font-size: 13.5px; font-weight: 600; }
-  .step-opt { font-size: 11.5px; color: var(--muted); }
-  .chips { display: flex; gap: 7px; flex-wrap: wrap; }
+  .info h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .info .cnt { font-size: 12px; color: var(--muted); }
+  .info .pick {
+    margin-left: auto; border: none; background: none; cursor: pointer;
+    font-size: 12px; color: var(--accent); font-weight: 600; padding: 0;
+  }
+
+  /* 网格：大图为主 */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .item { position: relative; cursor: pointer; background: #f5f4f0; overflow: hidden; }
+  .item .thumb { aspect-ratio: 3/4; }
+  .item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+  .item:hover img { transform: scale(1.02); }
+  .item .meta {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px 9px;
+    background: linear-gradient(to top, rgba(0,0,0,.62), transparent);
+    color: #fff; display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .item .nm { font-size: 12px; font-weight: 600; letter-spacing: .2px; }
+  .item .price { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .item .badge {
+    position: absolute; top: 8px; left: 8px; z-index: 2;
+    background: #fff; color: #000; font-size: 10px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  /* 筛选 */
+  .filter { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px 12px; scrollbar-width: none; }
+  .filter::-webkit-scrollbar { display: none; }
   .chip {
-    border: 1.5px solid var(--line); background: #fff; color: #6b6478;
-    border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 12.5px; cursor: pointer;
-    transition: .15s;
+    white-space: nowrap; border: 1px solid var(--line); background: #fff;
+    border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12px;
+    color: #6b6478; cursor: pointer; flex-shrink: 0;
   }
-  .chip:hover { border-color: #cbb8f5; color: var(--purple-deep); }
-  .chip.on { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 600; }
-  .range-row { display: flex; align-items: center; gap: 12px; }
-  .range-row input[type=range] { flex: 1; accent-color: var(--purple); }
-  .range-val { font-size: 15px; color: var(--purple-deep); }
-  .range-val small { font-size: 11px; color: var(--muted); font-weight: 400; }
-  .panel-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+  .chip.on { background: #000; color: #fff; border-color: #000; }
 
-  /* 结果 */
-  .head { display: flex; align-items: baseline; gap: 10px; margin: 18px 2px 10px; }
-  .head h2 { margin: 0; font-size: 16px; }
-  .head .cnt { font-size: 12.5px; color: var(--muted); }
-  .head .clr { margin-left: auto; font-size: 12.5px; color: var(--purple-deep); cursor: pointer; background: none; border: none; font-family: inherit; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
-  .item {
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-    overflow: hidden; cursor: pointer; transition: .18s; position: relative;
+  /* 偏好面板（收起） */
+  .panel {
+    background: #fff; border-bottom: 1px solid var(--line); overflow: hidden;
+    max-height: 0; opacity: 0; transition: .25s;
   }
-  .item:hover { border-color: #d0c9e0; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(139,92,246,.1); }
-  .item.pick { border-color: var(--purple); box-shadow: 0 4px 14px rgba(139,92,246,.18); }
-  .badge {
-    position: absolute; left: 8px; top: 8px; z-index: 2;
-    background: var(--purple); color: #fff; font-size: 11px; font-weight: 700;
-    padding: 3px 9px; border-radius: 999px;
+  .panel.open { max-height: 900px; opacity: 1; }
+  .panel-in { padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-big {
+    border: 1px solid var(--line); background: #fff; border-radius: 8px;
+    padding: 7px 12px; font: inherit; font-size: 12px; color: #6b6478; cursor: pointer;
   }
-  .thumb { aspect-ratio: 1/1; background: #f3eefb; overflow: hidden; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .body { padding: 9px 11px 11px; }
-  .nm { font-size: 13px; font-weight: 600; line-height: 1.35; margin-bottom: 3px; letter-spacing: -.1px; }
-  .price { font-size: 14px; font-weight: 800; color: #1C1C1E; }
-  .price.dim { font-weight: 600; color: var(--muted); font-size: 12px; }
-  .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
-  .tag {
-    font-size: 10px; color: #7a7290; background: #f4f2fa;
-    padding: 2px 6px; border-radius: 6px;
-  }
-  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 40px 0; }
+  .chip-big.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .range-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .range-row input[type=range] { flex: 1; accent-color: var(--ink); }
+  .panel-foot { display: flex; gap: 8px; justify-content: flex-end; padding: 0 16px 16px; }
 
   /* 弹层 */
   .overlay {
-    position: fixed; inset: 0; background: rgba(35,28,50,.5); backdrop-filter: blur(3px);
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(4px);
     display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
   }
   .overlay.on { display: flex; }
   .modal {
-    background: #fff; border-radius: 20px; max-width: 520px; width: 100%;
+    background: #fff; border-radius: 16px; max-width: 500px; width: 100%;
     max-height: 88vh; overflow: auto; position: relative;
   }
-  .modal img { width: 100%; display: block; border-radius: 20px 20px 0 0; }
-  .mbody { padding: 16px 18px 22px; }
-  .mbody h2 { margin: 0 0 12px; font-size: 17px; }
-  .mprice { font-size: 20px; font-weight: 800; color: var(--purple-deep); margin-bottom: 12px; }
-  .row { font-size: 13px; line-height: 1.9; color: #4b4560; }
-  .row b { color: #7a7290; font-weight: 500; margin-right: 6px; }
+  .modal img { width: 100%; display: block; border-radius: 16px 16px 0 0; }
+  .mbody { padding: 16px 18px 20px; }
+  .mbody h2 { margin: 0 0 8px; font-size: 17px; }
+  .mprice { font-size: 19px; font-weight: 800; margin-bottom: 10px; }
+  .row { font-size: 13px; line-height: 1.85; color: #4b4560; }
+  .row b { color: var(--muted); font-weight: 500; margin-right: 6px; }
   .close {
-    position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; border-radius: 50%;
-    border: none; background: rgba(0,0,0,.45); color: #fff; font-size: 18px; cursor: pointer;
+    position: absolute; right: 10px; top: 10px; width: 30px; height: 30px; border-radius: 50%;
+    border: none; background: rgba(0,0,0,.4); color: #fff; font-size: 16px; cursor: pointer;
   }
-  @media (max-width: 520px) {
-    .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .body { padding: 7px 9px 9px; }
-    .nm { font-size: 12px; }
-    .tags { display: none; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; padding: 50px 0; }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    .hero { grid-template-columns: 1fr; }
+    .hero-sub { display: none; }
+    .panel-in { grid-template-columns: 1fr; gap: 14px; }
+    .item .tags { display: none; }
   }
 </style>
 </head>
 <body>
+
 <header>
-  <div class="hero-inner">
-    <h1>款式</h1>
-    <div class="sub">挑几个偏好，我帮你选三款；也可以直接往下翻，喜欢哪个点开看。</div>
-    <nav>
-      <a href="/web/chat.html">AI 对话</a>
-      <a href="/web/styles.html" class="on">款式</a>
-      <a href="/web/">报价器</a>
-      <a href="/web/schedule.html">档期管理</a>
-    </nav>
-  </div>
+  <div class="logo">美甲 · 款式</div>
+  <input class="search" id="q" placeholder="搜款式、颜色、做法…">
+  <nav class="nav">
+    <a href="/web/chat.html">AI 对话</a>
+    <a href="/web/styles.html" class="on">款式</a>
+    <a href="/web/">报价器</a>
+    <a href="/web/schedule.html">档期</a>
+  </nav>
 </header>
 
-<div class="wrap">
-  <div class="toolbar">
-    <input class="search" id="q" placeholder="搜款式名、颜色、做法…">
-    <button class="btn" id="pickBtn">帮我挑三款</button>
-  </div>
+<!-- 首屏大图 -->
+<div class="hero" id="hero"></div>
 
-  <div class="panel" id="panel">
+<div class="info">
+  <h1 id="headTitle">全部款式</h1>
+  <span class="cnt" id="cnt"></span>
+  <button class="pick" id="pickBtn">帮我挑三款</button>
+</div>
+
+<div class="filter" id="chips"></div>
+
+<div class="panel" id="panel">
+  <div class="panel-in">
     <div class="step">
-      <div class="step-head"><span class="step-no">1</span><span class="step-title">你的肤色</span></div>
+      <div class="step-title">肤色</div>
       <div class="chips" id="skin">
-        <button class="chip" data-v="黄黑">偏黄黑</button>
-        <button class="chip" data-v="冷白">偏白</button>
-        <button class="chip on" data-v="">不确定</button>
+        <button class="chip-big" data-v="黄黑">偏黄黑</button>
+        <button class="chip-big" data-v="冷白">偏白</button>
+        <button class="chip-big on" data-v="">不确定</button>
       </div>
     </div>
     <div class="step">
-      <div class="step-head"><span class="step-no">2</span><span class="step-title">想要多长</span></div>
+      <div class="step-title">长度</div>
       <div class="chips" id="length">
-        <button class="chip on" data-v="">都行</button>
-        <button class="chip" data-v="短">短</button>
-        <button class="chip" data-v="中">中</button>
-        <button class="chip" data-v="中长">中长</button>
-        <button class="chip" data-v="长">长</button>
+        <button class="chip-big on" data-v="">都行</button>
+        <button class="chip-big" data-v="短">短</button>
+        <button class="chip-big" data-v="中">中</button>
+        <button class="chip-big" data-v="中长">中长</button>
+        <button class="chip-big" data-v="长">长</button>
       </div>
     </div>
     <div class="step">
-      <div class="step-head"><span class="step-no">3</span><span class="step-title">主要场合</span></div>
+      <div class="step-title">场合</div>
       <div class="chips" id="occasion">
-        <button class="chip on" data-v="">不限</button>
-        <button class="chip" data-v="日常">日常</button>
-        <button class="chip" data-v="通勤">通勤</button>
-        <button class="chip" data-v="约会">约会</button>
-        <button class="chip" data-v="婚礼">婚礼</button>
-        <button class="chip" data-v="拍照">拍照</button>
+        <button class="chip-big on" data-v="">不限</button>
+        <button class="chip-big" data-v="日常">日常</button>
+        <button class="chip-big" data-v="通勤">通勤</button>
+        <button class="chip-big" data-v="约会">约会</button>
+        <button class="chip-big" data-v="婚礼">婚礼</button>
+        <button class="chip-big" data-v="拍照">拍照</button>
       </div>
     </div>
     <div class="step">
-      <div class="step-head"><span class="step-no">4</span><span class="step-title">喜欢的做法</span><span class="step-opt">可多选</span></div>
+      <div class="step-title">做法 <span style="font-weight:400">可多选</span></div>
       <div class="chips" id="keywords">
-        <button class="chip" data-v="猫眼">猫眼</button>
-        <button class="chip" data-v="法式">法式</button>
-        <button class="chip" data-v="波点">波点</button>
-        <button class="chip" data-v="手绘">手绘</button>
-        <button class="chip" data-v="卡通">卡通</button>
-        <button class="chip" data-v="腮红">腮红</button>
-        <button class="chip" data-v="渐变">渐变</button>
-        <button class="chip" data-v="魔镜粉">魔镜粉</button>
-        <button class="chip" data-v="贴钻">贴钻</button>
-        <button class="chip" data-v="纯色">纯色</button>
+        <button class="chip-big" data-v="猫眼">猫眼</button>
+        <button class="chip-big" data-v="法式">法式</button>
+        <button class="chip-big" data-v="波点">波点</button>
+        <button class="chip-big" data-v="手绘">手绘</button>
+        <button class="chip-big" data-v="卡通">卡通</button>
+        <button class="chip-big" data-v="腮红">腮红</button>
+        <button class="chip-big" data-v="渐变">渐变</button>
+        <button class="chip-big" data-v="魔镜粉">魔镜粉</button>
+        <button class="chip-big" data-v="贴钻">贴钻</button>
+        <button class="chip-big" data-v="纯色">纯色</button>
       </div>
     </div>
     <div class="step">
-      <div class="step-head"><span class="step-no">5</span><span class="step-title">能接受延长吗</span></div>
+      <div class="step-title">延长</div>
       <div class="chips" id="extend">
-        <button class="chip on" data-v="any">都行</button>
-        <button class="chip" data-v="no">不想延长</button>
-        <button class="chip" data-v="yes">可以延长</button>
+        <button class="chip-big on" data-v="any">都行</button>
+        <button class="chip-big" data-v="no">不想延长</button>
+        <button class="chip-big" data-v="yes">可以延长</button>
       </div>
     </div>
     <div class="step">
-      <div class="step-head"><span class="step-no">6</span><span class="step-title">预算上限</span></div>
+      <div class="step-title">预算上限</div>
       <div class="range-row">
         <input type="range" id="budget" min="30" max="300" step="10" value="80">
         <b class="range-val" id="budgetVal">80<small> 元</small></b>
       </div>
     </div>
-    <div class="panel-foot">
-      <button class="btn ghost" id="resetBtn">清空</button>
-      <button class="btn" id="applyBtn">看结果</button>
-    </div>
   </div>
-
-  <div class="head">
-    <h2 id="headTitle">全部款式</h2>
-    <span class="cnt" id="cnt"></span>
-    <button class="clr" id="clearPick" style="display:none">取消推荐</button>
+  <div class="panel-foot">
+    <button class="chip-big" id="resetBtn">清空</button>
+    <button class="chip-big" id="applyBtn" style="background:#000;color:#fff;border-color:#000">看结果</button>
   </div>
-
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none">没找到匹配的款式，换个词试试</div>
 </div>
 
-<div class="overlay" id="overlay">
-  <div class="modal" id="modal"></div>
-</div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" style="display:none">没找到匹配的款式，换个词试试</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
 
 <script type="module">
 import { recommend, priceForStyle } from "/src/recommend-core.mjs";
 
 const $ = (id) => document.getElementById(id);
 let PRICING = null, STYLES = [], STYLE_PRICES = {};
-let picked = [];              // 推荐出来的 3 款 id
+let picked = [];
+let filter = "全部";
 const sel = { skin: "", length: "", occasion: "", keywords: [], extend: "any", budget: 80 };
 
 /* ---------- 价格 ---------- */
 function priceOf(d) {
   const p = priceForStyle(PRICING, d, { confirmedPrice: STYLE_PRICES[d.id] });
   return p.totalText + (p.extraText ? `（另加 ${p.extraText}）` : "");
-}
-function priceHtml(d) {
-  if (!PRICING) return "";
-  const confirmed = STYLE_PRICES[d.id] != null;
-  const v = priceOf(d);
-  return `<div class="price${confirmed ? "" : " dim"}">${v}</div>`;
 }
 
 /* ---------- 筛选 ---------- */
@@ -271,56 +252,67 @@ function matchesKw(d, kw) {
     .filter(Boolean).join(" ").toLowerCase();
   return hay.includes(kw.toLowerCase());
 }
+function matchesFilter(d, f) {
+  if (f === "全部") return true;
+  return (d.tags.style || []).includes(f) || (d.tags.vibe || []).includes(f);
+}
+
+/* ---------- 渲染 ---------- */
+function renderHero() {
+  const imgs = STYLES.slice(0, 3).map((s) => s.img).filter(Boolean);
+  if (!imgs.length) return "";
+  return `
+    <div class="hero-main"><img src="${imgs[0]}" alt=""></div>
+    ${imgs[1] ? `<div class="hero-sub"><img src="${imgs[1]}" alt=""></div>` : ""}
+    ${imgs[2] ? `<div class="hero-sub"><img src="${imgs[2]}" alt=""></div>` : ""}
+  `;
+}
+
+function renderChips() {
+  const set = new Set(["全部"]);
+  STYLES.forEach((s) => { (s.tags.style || []).forEach((x) => set.add(x)); });
+  $("chips").innerHTML = [...set].map((f) =>
+    `<button class="chip${f === filter ? " on" : ""}" data-f="${f}">${f}</button>`
+  ).join("");
+}
 
 function render() {
   const kw = $("q").value.trim();
-  let list = STYLES.filter((d) => matchesKw(d, kw));
+  let list = STYLES.filter((d) => matchesKw(d, kw) && matchesFilter(d, filter));
 
   if (picked.length) {
     const pickSet = new Set(picked);
     list.sort((a, b) => (pickSet.has(b.id) ? 1 : 0) - (pickSet.has(a.id) ? 1 : 0));
     $("headTitle").textContent = "给你挑的三款";
-    $("clearPick").style.display = "";
   } else {
-    $("headTitle").textContent = "全部款式";
-    $("clearPick").style.display = "none";
+    $("headTitle").textContent = filter === "全部" ? "全部款式" : filter;
   }
 
   $("cnt").textContent = `共 ${list.length} 款`;
-  $("grid").innerHTML = list
-    .map((d) => {
-      const idx = picked.indexOf(d.id);
-      return `
-      <div class="item${idx >= 0 ? " pick" : ""}" data-id="${d.id}">
-        ${idx >= 0 ? `<div class="badge">推荐 ${idx + 1}</div>` : ""}
-        <div class="thumb">${d.img ? `<img src="${d.img}" loading="lazy" alt="${d.name}">` : ""}</div>
-        <div class="body">
-          <div class="nm">${d.name}</div>
-          ${priceHtml(d)}
-          <div class="tags">
-            <span class="tag">${d.tags.color || "—"}</span>
-            ${(d.tags.style || []).slice(0, 2).map((s) => `<span class="tag">${s}</span>`).join("")}
-            <span class="tag">${d.tags.length || "—"}</span>
-          </div>
-        </div>
-      </div>`;
-    })
-    .join("");
+  $("grid").innerHTML = list.map((d) => {
+    const idx = picked.indexOf(d.id);
+    return `
+    <div class="item" data-id="${d.id}">
+      ${idx >= 0 ? `<div class="badge">推荐 ${idx + 1}</div>` : ""}
+      <div class="thumb">${d.img ? `<img src="${d.img}" loading="lazy" alt="${d.name}">` : ""}</div>
+      <div class="meta">
+        <div class="nm">${d.name}</div>
+        <div class="price">${priceOf(d)}</div>
+      </div>
+    </div>`;
+  }).join("");
   $("empty").style.display = list.length ? "none" : "block";
 }
 
 /* ---------- 推荐 ---------- */
 function apply() {
-  const prefs = {
+  picked = recommend(PRICING, STYLES, {
     skin: sel.skin, length: sel.length, occasion: sel.occasion,
-    keywords: sel.keywords.length ? sel.keywords : undefined,
-    budget: sel.budget,
-  };
-  picked = recommend(PRICING, STYLES, prefs, 3, STYLE_PRICES).map((r) => r.id);
+    keywords: sel.keywords.length ? sel.keywords : undefined, budget: sel.budget,
+  }, 3, STYLE_PRICES).map((r) => r.id);
   $("panel").classList.remove("open");
-  $("pickBtn").classList.remove("on");
   render();
-  window.scrollTo({ top: $("grid").offsetTop - 70, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* ---------- 弹层 ---------- */
@@ -339,7 +331,6 @@ function openModal(d) {
       <div class="row"><b>显白</b>${t.skin_effect || "—"}</div>
       <div class="row"><b>场合</b>${(t.occasion || []).join(" / ") || "—"}</div>
       <div class="row"><b>需要延长</b>${t.extend || "—"}</div>
-      <div class="row"><b>难度</b>${t.difficulty || "—"}</div>
     </div>`;
   $("overlay").classList.add("on");
   $("mclose").onclick = (e) => { e.stopPropagation(); $("overlay").classList.remove("on"); };
@@ -355,37 +346,38 @@ $("overlay").onclick = (e) => { if (e.target === $("overlay")) $("overlay").clas
 
 /* ---------- 交互 ---------- */
 $("q").oninput = render;
-$("pickBtn").onclick = () => {
-  const open = $("panel").classList.toggle("open");
-  $("pickBtn").classList.toggle("on", open);
+$("chips").onclick = (e) => {
+  const c = e.target.closest(".chip");
+  if (!c) return;
+  filter = c.dataset.f;
+  renderChips();
+  render();
 };
-$("clearPick").onclick = () => { picked = []; render(); };
+$("pickBtn").onclick = () => $("panel").classList.toggle("open");
+$("applyBtn").onclick = apply;
 
-for (const [id, key] of [["skin", "skin"], ["length", "length"], ["occasion", "occasion"], ["extend", "extend"]]) {
+for (const [id, key] of [["skin","skin"],["length","length"],["occasion","occasion"],["extend","extend"]]) {
   $(id).onclick = (e) => {
-    const b = e.target.closest(".chip");
+    const b = e.target.closest(".chip-big");
     if (!b) return;
     [...$(id).children].forEach((c) => c.classList.toggle("on", c === b));
     sel[key] = b.dataset.v;
   };
 }
 $("keywords").onclick = (e) => {
-  const b = e.target.closest(".chip");
+  const b = e.target.closest(".chip-big");
   if (!b) return;
   b.classList.toggle("on");
-  sel.keywords = [...$("keywords").querySelectorAll(".chip.on")].map((c) => c.dataset.v);
+  sel.keywords = [...$("keywords").querySelectorAll(".chip-big.on")].map((c) => c.dataset.v);
 };
 $("budget").oninput = (e) => {
   sel.budget = Number(e.target.value);
   $("budgetVal").innerHTML = `${sel.budget}<small> 元</small>`;
 };
-$("applyBtn").onclick = apply;
 $("resetBtn").onclick = () => {
   sel.skin = ""; sel.length = ""; sel.occasion = ""; sel.keywords = []; sel.extend = "any"; sel.budget = 80;
-  ["skin", "length", "occasion", "extend"].forEach((id) =>
-    [...$(id).children].forEach((c, i) => c.classList.toggle("on", i === (id === "extend" ? 0 : 0)))
-  );
-  $("keywords").querySelectorAll(".chip").forEach((c) => c.classList.remove("on"));
+  ["skin","length","occasion","extend"].forEach((id) => [...$(id).children].forEach((c, i) => c.classList.toggle("on", i === 0)));
+  $("keywords").querySelectorAll(".chip-big").forEach((c) => c.classList.remove("on"));
   $("budget").value = 80;
   $("budgetVal").innerHTML = `80<small> 元</small>`;
   picked = [];
@@ -403,6 +395,8 @@ $("resetBtn").onclick = () => {
     PRICING = pricing;
     STYLE_PRICES = priceData.prices || {};
     STYLES = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+    renderChips();
+    $("hero").innerHTML = renderHero();
     render();
   } catch (e) {
     $("grid").innerHTML = `<div class="empty">加载失败：${e.message}</div>`;
