@@ -1,4 +1,4 @@
-// 简易每日次数限制：同一个 IP 每天最多聊 N 轮
+﻿// 简易每日次数限制：同一个 IP 每天最多聊 N 轮
 //
 // 有 KV 环境变量时用 Redis 计数（原子 INCR，跨实例一致）
 // 本地开发没有 KV 时退化成内存计数（重启清零）
@@ -7,7 +7,7 @@ import { useKV } from "./store.mjs";
 const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 
-export const DAILY_LIMIT = Number(process.env.DAILY_CHAT_LIMIT || 5);
+export const DAILY_LIMIT = Number(process.env.DAILY_CHAT_LIMIT || 50);
 
 // 本地内存兜底
 const mem = new Map();
