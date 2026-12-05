@@ -1,8 +1,9 @@
-// HTTP 路由处理：本地由 src/server.mjs 调用，云端由 api/index.js 调用。
+﻿// HTTP 路由处理：本地由 src/server.mjs 调用，云端由 api/index.js 调用。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chat, setStylePrices } from "./llm.mjs";
+import { parseQuickOrder } from "./quick-order.mjs";
 import { hitChat } from "./ratelimit.mjs";
 import { readStylePrices, writeStylePrices, setStylePrice } from "./store.mjs";
 import { readSchedule, saveDay, saveWeekly, cancelOrder, createOrder, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
@@ -45,6 +46,43 @@ export async function handle(req, res) {
 
   // ---- 对话接口 ----
   if (req.method === "POST" && urlPath === "/api/chat") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    let body;
+    try {
+      body = JSON.parse(raw || "{}");
+    } catch {
+      body = {};
+    }
+
+    // 店主快捷指令：「预约：名字，款式，时间，地点」直接记单
+    // 不走 AI、不占每日额度；这个格式不出现在任何页面上，顾客看不到
+    const lastMsg = [...(body.messages ?? [])].reverse().find((m) => m.role === "user");
+    const quick = parseQuickOrder(lastMsg?.content);
+    if (quick) {
+      try {
+        const result = await createOrder(quick.order);
+        if (result.error) {
+          json(res, { reply: "没记上：" + result.error });
+        } else {
+          const w = result.warnings?.length ? "\n\n提醒：" + result.warnings.join("；") : "";
+          json(res, {
+            reply: `已记上 ✅\n\n${quick.order.name} · ${quick.order.style || "款式待定"}\n${result.summary.replace("已记录：", "")}${w}\n\n要取消的话在档期页点这条就行。`,
+          });
+        }
+      } catch (e) {
+        json(res, { reply: "没记上：" + String(e.message || e) });
+      }
+      return;
+    }
+    if (quick === null && lastMsg && /^预约[：:]/.test(String(lastMsg.content).trim())) {
+      json(res, {
+        reply:
+          "这个格式我没看懂。用「预约：名字，款式，时间，地点」这种写法，时间比如「12-10 18:00」或「12月10日18点」。",
+      });
+      return;
+    }
+
     // 每天每 IP 限制轮次
     const ip =
       (req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
@@ -72,10 +110,7 @@ export async function handle(req, res) {
       console.warn("限流计数失败:", e.message);
     }
 
-    let raw = "";
-    for await (const chunk of req) raw += chunk;
     try {
-      const body = JSON.parse(raw || "{}");
       try {
         setStylePrices(await readStylePrices());
       } catch {
