@@ -12,7 +12,7 @@
     --bg: #fdfcfe;
     --card: #fff;
     --purple: #8b5cf6;
-    --purple-light: #f3effb; --purple-soft: #ede4fb;
+    --purple-light: #f3effb;
     --purple-mid: #b9a3e8;
     --purple-deep: #6d43d6;
     --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
@@ -26,11 +26,10 @@
     font: 14px/1.6 var(--sans);
     -webkit-font-smoothing: antialiased; padding-bottom: 60px;
   }
-    .topbar {
-    position: sticky; top: 0; z-index: 30;
+  .topbar {
+    display: flex; align-items: center; gap: 12px; padding: 14px 20px;
     background: #fdfcfe;
-    border-bottom: 1px solid var(--line);
-    padding: 14px 20px; display: flex; align-items: center;
+    border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30;
   }
   .logo-area { display: flex; align-items: center; gap: 10px; }
   .logo-mark {
@@ -41,13 +40,14 @@
   }
   .logo-text b { display: block; font-size: 14px; font-family: var(--serif); font-weight: 500; }
   .logo-text span { font-size: 11px; color: var(--muted); display: block; }
-  nav { margin-left: auto; display: flex; gap: 4px; }
-  nav a {
-    font-size: 12px; text-decoration: none; color: var(--muted);
-    padding: 6px 12px; border-radius: 999px; transition: .15s;
+  @media (max-width: 620px) { .logo-text span { display: none; } }
+  .topnav { margin-left: auto; display: flex; gap: 5px; flex-wrap: wrap; }
+  .topnav a {
+    font-size: 12px; color: var(--muted); text-decoration: none;
+    padding: 5px 11px; border-radius: 999px; transition: .15s; white-space: nowrap;
   }
-  nav a:hover { color: var(--purple); }
-  nav a.on { background: var(--purple-light); color: var(--purple-deep); font-weight: 500; }
+  .topnav a:hover { background: var(--purple-soft); color: var(--purple-deep); }
+  .topnav a.on { background: var(--purple-soft); color: var(--purple-deep); font-weight: 600; }
 
   .wrap { max-width: 960px; margin: 0 auto; padding: 22px 20px 0; }
   h1 { font-size: 22px; font-family: var(--serif); font-weight: 400; letter-spacing: .02em; margin: 0 0 4px; }
@@ -260,13 +260,25 @@
       <span>看哪天能约</span>
     </div>
   </div>
-  <nav>
+  <nav class="topnav">
     <a href="/web/chat.html" data-page="chat">AI 对话</a>
     <a href="/web/styles.html" data-page="styles">款式</a>
     <a href="/web/" data-page="quote">报价器</a>
     <a href="/web/schedule.html" data-page="schedule" class="on">档期管理</a>
   </nav>
 </header>
+
+<div class="wrap">
+  <h1>我的档期</h1>
+  <div class="sub">你在这里设的时间，客人问"哪天有空"时 bot 会照这个答。</div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <h2>接下来三周</h2>
+    <p class="hint">紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。</p>
+    <div id="days"></div>
+  </div>
 
   <div class="card">
     <h2>每周固定时间</h2>
