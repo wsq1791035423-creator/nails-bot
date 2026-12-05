@@ -1,4 +1,4 @@
-﻿// HTTP 路由处理：本地由 src/server.mjs 调用，云端由 api/index.js 调用。
+// HTTP 路由处理：本地由 src/server.mjs 调用，云端由 api/index.js 调用。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,7 +6,7 @@ import { chat, setStylePrices } from "./llm.mjs";
 import { parseQuickOrder } from "./quick-order.mjs";
 import { hitChat } from "./ratelimit.mjs";
 import { readStylePrices, writeStylePrices, setStylePrice } from "./store.mjs";
-import { readSchedule, saveDay, saveWeekly, cancelOrder, createOrder, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
+import { readSchedule, saveDay, saveWeekly, saveRules, cancelOrder, createOrder, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -141,6 +141,16 @@ export async function handle(req, res) {
     try {
       const body = await readBody(req);
       json(res, await saveDay(body));
+    } catch (e) {
+      json(res, { error: String(e.message || e) }, 400);
+    }
+    return;
+  }
+
+  if (req.method === "POST" && urlPath === "/api/schedule/rules") {
+    try {
+      const body = await readBody(req);
+      json(res, await saveRules(body));
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);
     }

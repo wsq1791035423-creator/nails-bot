@@ -181,6 +181,21 @@ export async function saveWeekly({ weekday, ranges }) {
   return { ok: true, weekday: wd, ranges: clean };
 }
 
+/** 改预约规则（只更新传进来的字段，其余不动） */
+export async function saveRules(patch = {}) {
+  const d = await load();
+  const rules = { ...d.rules };
+  for (const key of ["min_notice_hours", "max_days_ahead", "max_per_day", "slot_hours"]) {
+    if (patch[key] === undefined) continue;
+    const n = Number(patch[key]);
+    if (!Number.isFinite(n) || n < 0) return { error: `${key} 要是非负数字` };
+    rules[key] = n;
+  }
+  d.rules = rules;
+  await save(d);
+  return { ok: true, rules };
+}
+
 /** 取消预约 */
 /** 清掉已取消的订单（只删状态为 cancelled 的） */
 export async function purgeCancelled() {

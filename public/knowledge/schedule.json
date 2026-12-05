@@ -37,11 +37,16 @@
         "22:00"
       ]
     ],
-    "6": []
+    "6": [
+      [
+        "10:00",
+        "18:30"
+      ]
+    ]
   },
   "exceptions": {},
   "rules": {
-    "min_notice_hours": 24,
+    "min_notice_hours": 0,
     "max_days_ahead": 30,
     "max_per_day": 2,
     "slot_hours": 2.5,
