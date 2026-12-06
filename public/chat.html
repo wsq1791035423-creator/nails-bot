@@ -81,6 +81,12 @@
     font-size: 24px; letter-spacing: .02em;
   }
   .hello p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .hello .hello-hi { color: var(--ink); font-size: 14px; margin-top: 4px; }
+  .hello .hello-limit {
+    display: inline-block; margin-top: 10px; padding: 4px 12px;
+    background: var(--purple-light); color: var(--purple-deep);
+    border-radius: 999px; font-size: 11.5px;
+  }
 
   .actions { display: flex; flex-direction: column; gap: 10px; }
   .action {
@@ -213,22 +219,23 @@
     <div class="hello">
       <div class="hello-avatar"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
       <h1>美甲预约bot</h1>
-      <p>看款式，问价格，约时间</p>
+      <p class="hello-hi">你好呀～我是这边的接待，价格、款式、档期都可以问我。</p>
+      <p class="hello-limit">每天最多聊 5 轮，想好多问哪句哦</p>
     </div>
     <div class="actions">
-      <button class="action" data-q="有什么好看的款式推荐吗">
-        <div class="ic">✨</div>
-        <div class="t"><b>帮我挑一款</b><span>说说你的喜好，我推荐</span></div>
+      <button class="action" data-img="1">
+        <div class="ic">📷</div>
+        <div class="t"><b>发图帮我看价格</b><span>把想做的图发我，我告诉你多少钱</span></div>
         <div class="arr">→</div>
       </button>
-      <button class="action" data-q="我想看看价格表">
+      <button class="action" data-link="/web/">
         <div class="ic">💰</div>
-        <div class="t"><b>价格是多少</b><span>纯色、猫眼、延长都多少钱</span></div>
+        <div class="t"><b>自己看价格</b><span>价格都在这，自己挑着算</span></div>
         <div class="arr">→</div>
       </button>
-      <button class="action" data-q="这周哪天有空">
+      <button class="action" data-q="哪天能约">
         <div class="ic">📅</div>
-        <div class="t"><b>哪天能约</b><span>看看最近的档期</span></div>
+        <div class="t"><b>哪天能约</b><span>看看最近的空档</span></div>
         <div class="arr">→</div>
       </button>
     </div>
@@ -416,7 +423,20 @@ $("input").oninput = () => {
 
 /* 快捷卡片 */
 document.querySelectorAll(".action").forEach((b) => {
-  b.onclick = () => send(b.dataset.q);
+  b.onclick = () => {
+    if (b.dataset.link) {
+      location.href = b.dataset.link;
+      return;
+    }
+    if (b.dataset.img) {
+      // 发图分析：进入对话，直接打开选图
+      enterChat();
+      addMsg("bot", "把你想做的款式图发我，我看一眼告诉你大概多少钱～");
+      $("imgfile").click();
+      return;
+    }
+    if (b.dataset.q) send(b.dataset.q);
+  };
 });
 
 /* 图片 */
