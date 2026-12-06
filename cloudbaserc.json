@@ -1,21 +1,21 @@
 {
-    "functions":  [
-                      {
-                          "name":  "api",
-                          "memorySize":  1024,
-                          "installDependency":  false,
-                          "envVariables":  {
-                                               "DASHSCOPE_BASE_URL":  "",
-                                               "DASHSCOPE_API_KEY":  "",
-                                               "KV_REST_API_URL":  "",
-                                               "KV_REST_API_TOKEN":  ""
-                                           },
-                          "handler":  "index.main",
-                          "runtime":  "Nodejs24.11",
-                          "timeout":  30
-                      }
-                  ],
-    "$schema":  "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
-    "envId":  "nails-d8gwb3c4fc9154678",
-    "functionRoot":  "tcb/functions"
+  "functions": [
+    {
+      "name": "api",
+      "memorySize": 1024,
+      "installDependency": false,
+      "envVariables": {
+        "DASHSCOPE_BASE_URL": "",
+        "DASHSCOPE_API_KEY": "",
+        "KV_REST_API_URL": "",
+        "KV_REST_API_TOKEN": ""
+      },
+      "handler": "index.main",
+      "runtime": "Nodejs24.11",
+      "timeout": 30
+    }
+  ],
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "envId": "nails-d8gwb3c4fc9154678",
+  "functionRoot": "tcb/functions"
 }

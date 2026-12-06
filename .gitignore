@@ -10,3 +10,4 @@ __pycache__/
 *.pyc
 .vercel
 data/style-prices.json
+cloudbaserc.secrets.json
