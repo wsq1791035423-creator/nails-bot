@@ -1,49 +1,30 @@
 # 国内版部署（腾讯云开发 CloudBase）
 
-> 国内域名：`nails-d8gwb3c4fc9154678` 环境下的托管地址，国内直接打开。
-> 数据照旧存 Upstash（和 Vercel 版共用同一份数据，两边订单互通）。
+> **国内地址：https://nails-d8gwb3c4fc9154678-1551602965.tcloudbaseapp.com**
+> 接口走函数域名 `https://nails-d8gwb3c4fc9154678.service.tcloudbase.com`，数据存 Upstash（和 Vercel 版共用，订单互通）。
 
 ## 环境
 
-- 环境 ID：`nails-d8gwb3c4fc9154678`
-- 地域：上海
-- 套餐：体验版（免费，2027-06-06 到期）
+- 环境 ID：`nails-d8gwb3c4fc9154678`（上海，体验版免费，2027-06-06 到期）
 
-## 结构
-
-```
-cloudbaserc.json            部署配置（环境 ID、函数、托管）
-tcb/functions/api/
-  index.mjs                 云函数入口（event → app.mjs 的 req/res 适配）
-  dist/                     构建产物（别改，build 生成）
-scripts/build-tcb-function.mjs   组装函数包
-```
-
-## 部署
+## 部署（代码改动后）
 
 ```bash
-npm i -g @cloudbase/cli     # 一次
-tcb login                   # 浏览器授权（微信扫码）
-
-# 每次发版：
-node scripts/build-public.mjs          # 先构建静态页
-node scripts/build-tcb-function.mjs    # 再组装函数包
-tcb fn deploy api --dir tcb/functions/api/dist   # 发函数
-tcb hosting deploy public -e nails-d8gwb3c4fc9154678   # 发静态
+node scripts/build-public.mjs                          # 静态页
+tcb hosting deploy public                              # 发托管
+node scripts/build-tcb-function.mjs                    # 组装函数包
+tcb fn deploy api --dir tcb/functions/api/dist --force # 发函数
 ```
 
-## 函数环境变量
+## 踩过的坑（别再踩）
 
-在云函数 `api` 的配置里设置（控制台 → 云函数 → api → 环境变量）：
+- 函数只能用 **Nodejs24.11**，内存只能 1024/2048/3072/4096
+- Web 函数的 `scf_bootstrap` 里 node 直接写 `node`，**别写 `/var/lang/node24/bin/node`**（不存在）
+- `--httpFn --path /` 触发器挂根路径，路径不剥
+- **跨域别自己设 CORS 头**——网关会回显 Origin，你设 `*` 会被拼成非法的 `origin,*`
+- 环境变量（DASHSCOPE、KV 四个）写在云函数配置里，不入库
 
-| 变量 | 说明 |
-| --- | --- |
-| `DASHSCOPE_BASE_URL` / `DASHSCOPE_API_KEY` | 模型接口 |
-| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Upstash 存储 |
+## 两边域名
 
-## 和 Vercel 版的关系
-
-两边读同一个 Upstash，订单、定价、排班完全同步。页面内容一样，只是域名不同。
-
-- 国外/备用：https://nails-bot-nine.vercel.app
-- 国内：腾讯云托管域名（部署后把地址补在这里）
+- 国内（发给客人）：https://nails-d8gwb3c4fc9154678-1551602965.tcloudbaseapp.com
+- 备用（需代理）：https://nails-bot-nine.vercel.app
