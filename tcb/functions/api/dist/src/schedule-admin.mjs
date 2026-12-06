@@ -111,16 +111,20 @@ export async function upcomingDays(n = 21) {
   const noticeH = d.rules.min_notice_hours ?? 24;
   const earliest = new Date(Date.now() + noticeH * 3600 * 1000);
   const out = [];
+  const cutoff = d.rules.accept_until || null; // 这之后永久不约（固定日期，不滑动）
   for (let i = 0; i < n; i++) {
     const date = addDays(today, i);
+    const pastCutoff = cutoff && date > cutoff;
     const eff = effectiveRanges(d, date);
     const orders = (d.orders || []).filter((o) => o.date === date && ACTIVE.has(o.status));
     const { free, taken } = splitDay(eff.ranges, orders);
 
     // 不够提前量的时段不能约，剔除掉（和 bot 的判断保持一致）
-    const bookable = free.filter(
-      ([s]) => new Date(`${date}T${s}:00${TZ}`) >= earliest
-    );
+    const bookable = pastCutoff
+      ? []
+      : free.filter(
+          ([s]) => new Date(`${date}T${s}:00${TZ}`) >= earliest
+        );
     const tooSoon = free.length > 0 && bookable.length === 0;
 
     const maxPerDay = d.rules.max_per_day ?? 2;
@@ -128,9 +132,9 @@ export async function upcomingDays(n = 21) {
       date,
       weekday: WEEK_CN[weekdayOf(date)],
       isToday: i === 0,
-      closed: eff.closed || eff.ranges.length === 0,
-      ranges: eff.ranges,
-      note: eff.note,
+      closed: pastCutoff || eff.closed || eff.ranges.length === 0,
+      ranges: pastCutoff ? [] : eff.ranges,
+      note: pastCutoff ? "这天起暂不约" : eff.note,
       overridden: !!d.exceptions[date],
       orders: orders.map((o) => ({
         id: o.id, start: o.start, end: o.end, name: o.name, style: o.style, status: o.status,
@@ -190,6 +194,16 @@ export async function saveRules(patch = {}) {
     const n = Number(patch[key]);
     if (!Number.isFinite(n) || n < 0) return { error: `${key} 要是非负数字` };
     rules[key] = n;
+  }
+  // 截止日期是字符串，格式 YYYY-MM-DD，传空串清除
+  if (patch.accept_until !== undefined) {
+    if (patch.accept_until === "" || patch.accept_until === null) {
+      delete rules.accept_until;
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(patch.accept_until)) {
+      rules.accept_until = patch.accept_until;
+    } else {
+      return { error: "accept_until 要 YYYY-MM-DD 这种日期格式" };
+    }
   }
   d.rules = rules;
   await save(d);

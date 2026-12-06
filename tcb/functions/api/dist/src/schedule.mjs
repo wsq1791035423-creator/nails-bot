@@ -1,4 +1,4 @@
-﻿// 档期 + 订单：查空位、下订单、改约、取消
+// 档期 + 订单：查空位、下订单、改约、取消
 import { loadAll, saveAll } from "./store.mjs";
 
 const TZ_OFFSET = "+08:00";
@@ -66,6 +66,8 @@ export async function checkSlots(dateStr) {
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return { error: `日期格式不对：${dateStr}` };
   if (dateStr < today) return { closed: true, date: dateStr, reason: "这天已经过去了" };
+  if (data.rules.accept_until && dateStr > data.rules.accept_until)
+    return { closed: true, date: dateStr, reason: `${data.rules.accept_until.slice(5).replace("-", "月")}日之后暂时不约了` };
   if (dateStr > maxDay) return { closed: true, date: dateStr, reason: `只能查 ${data.rules.max_days_ahead} 天内的档期` };
 
   const weekday = toDate(dateStr).getDay();
