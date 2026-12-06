@@ -269,6 +269,12 @@
 
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
 
+<script>
+// 部署在腾讯云托管时，API 走函数域名；本地/Vercel 时走相对路径
+window.API_BASE = location.hostname.includes("tcloudbaseapp.com")
+  ? "https://nails-d8gwb3c4fc9154678.service.tcloudbase.com"
+  : "";
+</script>
 <script type="module">
 import { recommend, priceForStyle } from "/src/recommend-core.mjs";
 
@@ -407,7 +413,7 @@ $("resetBtn").onclick = () => {
     const [pricing, text, priceData] = await Promise.all([
       fetch("/knowledge/pricing.json").then((r) => r.json()),
       fetch("/knowledge/03_styles.jsonl").then((r) => r.text()),
-      fetch("/api/styles/prices").then((r) => r.json()).catch(() => ({ prices: {} })),
+      fetch(window.API_BASE + "/api/styles/prices").then((r) => r.json()).catch(() => ({ prices: {} })),
     ]);
     PRICING = pricing;
     STYLE_PRICES = priceData.prices || {};

@@ -119,6 +119,12 @@
 
 <div class="toast" id="toast"></div>
 
+<script>
+// 部署在腾讯云托管时，API 走函数域名；本地/Vercel 时走相对路径
+window.API_BASE = location.hostname.includes("tcloudbaseapp.com")
+  ? "https://nails-d8gwb3c4fc9154678.service.tcloudbase.com"
+  : "";
+</script>
 <script type="module">
 import { priceForStyle } from "/src/recommend-core.mjs";
 
@@ -205,7 +211,7 @@ $("saveAll").onclick = async () => {
   btn.textContent = "保存中…";
   try {
     const items = Object.entries(prices).map(([id, price]) => ({ id, price }));
-    const res = await fetch("/api/styles/prices", {
+    const res = await fetch(window.API_BASE + "/api/styles/prices", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ items }),
@@ -228,7 +234,7 @@ $("saveAll").onclick = async () => {
     const [p, s, pr] = await Promise.all([
       fetch("/knowledge/pricing.json").then((r) => r.json()),
       fetch("/knowledge/03_styles.jsonl").then((r) => r.text()),
-      fetch("/api/styles/prices").then((r) => r.json()),
+      fetch(window.API_BASE + "/api/styles/prices").then((r) => r.json()),
     ]);
     pricing = p;
     styles = s.split("\n").filter(Boolean).map((l) => JSON.parse(l));

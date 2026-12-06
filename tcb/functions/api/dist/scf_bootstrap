@@ -1,0 +1,4 @@
+#!/bin/bash
+export PORT=9000
+cd "$(dirname "$0")"
+node src/server.mjs

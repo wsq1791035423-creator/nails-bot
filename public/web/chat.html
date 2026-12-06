@@ -255,6 +255,12 @@
 
 <div class="toast" id="toast"></div>
 
+<script>
+// 部署在腾讯云托管时，API 走函数域名；本地/Vercel 时走相对路径
+window.API_BASE = location.hostname.includes("tcloudbaseapp.com")
+  ? "https://nails-d8gwb3c4fc9154678.service.tcloudbase.com"
+  : "";
+</script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
 let history = [];
@@ -355,7 +361,7 @@ async function send(text) {
   addTyping();
 
   try {
-    const res = await fetch("/api/chat", {
+    const res = await fetch(window.API_BASE + "/api/chat", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ messages: history, image: img || undefined }),

@@ -412,6 +412,12 @@
 
 <div class="toast" id="toast">已保存</div>
 
+<script>
+// 部署在腾讯云托管时，API 走函数域名；本地/Vercel 时走相对路径
+window.API_BASE = location.hostname.includes("tcloudbaseapp.com")
+  ? "https://nails-d8gwb3c4fc9154678.service.tcloudbase.com"
+  : "";
+</script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
 let DATA = null;
@@ -426,7 +432,7 @@ function toast(msg) {
 }
 
 async function load() {
-  const r = await fetch("/api/schedule").then((x) => x.json());
+  const r = await fetch(window.API_BASE + "/api/schedule").then((x) => x.json());
   if (r.error) { toast("读取失败：" + r.error); return; }
   DATA = r;
   renderStats();
@@ -495,7 +501,7 @@ async function saveAllWeekly() {
     const clean = groups.filter((r) => r[0] && r[1] && r[0] < r[1]);
     const old = JSON.stringify(DATA.weekly[String(i)] || []);
     if (JSON.stringify(clean) !== old) {
-      const r = await fetch("/api/schedule/weekly", {
+      const r = await fetch(window.API_BASE + "/api/schedule/weekly", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ weekday: i, ranges: clean }),
@@ -603,7 +609,7 @@ $("detailSheet").onclick = (e) => { if (e.target === $("detailSheet")) $("detail
 $("dCancelBtn").onclick = async () => {
   const o = DATA.orders.find((x) => x.id === detailId);
   if (!confirm(`确定取消 ${o?.name || ""} 这单？时间会腾出来。`)) return;
-  const r = await fetch("/api/orders/cancel", {
+  const r = await fetch(window.API_BASE + "/api/orders/cancel", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ id: detailId }),
@@ -647,7 +653,7 @@ $("qSave").onclick = async () => {
     style: $("qStyle").value,
     note: $("qNote").value,
   };
-  const r = await fetch("/api/orders/create", {
+  const r = await fetch(window.API_BASE + "/api/orders/create", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -713,7 +719,7 @@ $("sheetSave").onclick = async () => {
     return;
   }
   if (bad > 0 && !confirm(`有 ${bad} 个时间段开始时间晚于结束时间，会被丢掉。继续保存？`)) return;
-  const r = await fetch("/api/schedule/day", {
+  const r = await fetch(window.API_BASE + "/api/schedule/day", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ date: editing.date, closed: false, ranges: clean }),
@@ -725,7 +731,7 @@ $("sheetSave").onclick = async () => {
 };
 
 $("sheetRest").onclick = async () => {
-  const r = await fetch("/api/schedule/day", {
+  const r = await fetch(window.API_BASE + "/api/schedule/day", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ date: editing.date, closed: true }),
@@ -769,7 +775,7 @@ $("orderSave").onclick = async () => {
   if (!body.name.trim()) { toast("客人的称呼填一下"); $("oName").focus(); return; }
   if (!body.date) { toast("选个日期"); return; }
 
-  const r = await fetch("/api/orders/create", {
+  const r = await fetch(window.API_BASE + "/api/orders/create", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -807,7 +813,7 @@ function renderOrders() {
     const b = e.target.closest("[data-cancel]");
     if (!b) return;
     if (!confirm("确定取消这个预约？")) return;
-    const r = await fetch("/api/orders/cancel", {
+    const r = await fetch(window.API_BASE + "/api/orders/cancel", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id: b.dataset.cancel }),

@@ -44,6 +44,9 @@ export async function handle(req, res) {
     ? "/api/" + rewrote
     : decodeURIComponent(parsed.pathname);
 
+  // 腾讯云版：跨域由网关自己处理（预检它答、正常响应它回显 Origin），函数里不要设 CORS 头
+  // 设了会被网关拼成 "origin,*" 这种非法值，浏览器直接拒绝
+
   // ---- 对话接口 ----
   if (req.method === "POST" && urlPath === "/api/chat") {
     let raw = "";
