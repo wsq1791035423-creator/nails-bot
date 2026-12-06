@@ -86,12 +86,14 @@ export async function handle(req, res) {
       return;
     }
 
-    // 每天每 IP 限制轮次
-    const ip =
-      (req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
-      (req.headers["x-real-ip"] || "") ||
-      req.socket?.remoteAddress ||
-      "unknown";
+    // 每天每人限制轮次。优先用浏览器给的访客 id（云端拿不到真实 IP 时也不会把所有人算成一个人）
+    const visitorId = String(body.visitorId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+    const ip = visitorId
+      ? "v:" + visitorId
+      : (req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
+        (req.headers["x-real-ip"] || "") ||
+        req.socket?.remoteAddress ||
+        "unknown";
 
     try {
       const rl = await hitChat(ip);

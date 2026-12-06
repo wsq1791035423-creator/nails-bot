@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -263,6 +263,15 @@ window.API_BASE = location.hostname.includes("tcloudbaseapp.com")
 </script>
 <script type="module">
 const $ = (id) => document.getElementById(id);
+// 每个浏览器一个随机身份，限流按它算——云端拿不到真实 IP 时也不会把所有人算成一个人
+function visitorId() {
+  let v = localStorage.getItem("nailVisitorId");
+  if (!v) {
+    v = "v" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { localStorage.setItem("nailVisitorId", v); } catch {}
+  }
+  return v;
+}
 let history = [];
 let pendingImage = null;
 let busy = false;
@@ -364,7 +373,7 @@ async function send(text) {
     const res = await fetch(window.API_BASE + "/api/chat", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messages: history, image: img || undefined }),
+      body: JSON.stringify({ messages: history, image: img || undefined, visitorId: visitorId() }),
     });
     const data = await res.json();
     delTyping();
