@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -608,12 +608,32 @@ $("detailSheet").onclick = (e) => { if (e.target === $("detailSheet")) $("detail
 
 $("dCancelBtn").onclick = async () => {
   const o = DATA.orders.find((x) => x.id === detailId);
-  if (!confirm(`确定取消 ${o?.name || ""} 这单？时间会腾出来。`)) return;
+  // 微信内置浏览器不支持原生 confirm()，改成「再点一次确认」
+  const btn = $("dCancelBtn");
+  if (btn.dataset.arm !== "1") {
+    btn.dataset.arm = "1";
+    btn.textContent = `再点一次，取消 ${o?.name || ""} 这单`;
+    btn.style.background = "var(--danger)";
+    btn.style.color = "#fff";
+    setTimeout(() => {
+      btn.dataset.arm = "";
+      btn.textContent = "取消这单";
+      btn.style.background = "";
+      btn.style.color = "";
+    }, 3000);
+    return;
+  }
+  btn.disabled = true;
   const r = await fetch(window.API_BASE + "/api/orders/cancel", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ id: detailId }),
   }).then((x) => x.json());
+  btn.disabled = false;
+  btn.dataset.arm = "";
+  btn.textContent = "取消这单";
+  btn.style.background = "";
+  btn.style.color = "";
   if (r.error) { toast(r.error); return; }
   $("detailSheet").classList.remove("on");
   toast("已取消，这段时间空出来了");
@@ -718,7 +738,10 @@ $("sheetSave").onclick = async () => {
     toast("至少留一个有效时间段，或者点「这天休息」");
     return;
   }
-  if (bad > 0 && !confirm(`有 ${bad} 个时间段开始时间晚于结束时间，会被丢掉。继续保存？`)) return;
+  if (bad > 0) {
+    // 微信内置浏览器不支持 confirm()，直接丢掉坏段并提示
+    toast(`${bad} 个时间段有问题被丢掉了`);
+  }
   const r = await fetch(window.API_BASE + "/api/schedule/day", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -812,13 +835,27 @@ function renderOrders() {
   $("orders").onclick = async (e) => {
     const b = e.target.closest("[data-cancel]");
     if (!b) return;
-    if (!confirm("确定取消这个预约？")) return;
+    // 微信内置浏览器不支持原生 confirm()，改成「再点一次确认」
+    if (b.dataset.arm !== "1") {
+      b.dataset.arm = "1";
+      b.textContent = "再点一次确认取消";
+      b.style.background = "var(--danger)";
+      b.style.color = "#fff";
+      setTimeout(() => {
+        b.dataset.arm = "";
+        b.textContent = "取消";
+        b.style.background = "";
+        b.style.color = "";
+      }, 3000);
+      return;
+    }
+    b.disabled = true;
     const r = await fetch(window.API_BASE + "/api/orders/cancel", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id: b.dataset.cancel }),
     }).then((x) => x.json());
-    if (r.error) { toast(r.error); return; }
+    if (r.error) { b.disabled = false; toast(r.error); return; }
     toast(r.summary);
     await load();
   };
