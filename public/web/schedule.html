@@ -221,6 +221,7 @@
   .dline:last-child { border-bottom: none; }
   .dline span { color: var(--muted); flex-shrink: 0; }
   .dline b { font-weight: 600; text-align: right; word-break: break-all; }
+  .dstyle-img { max-width: 180px; border-radius: 10px; display: block; border: 1px solid var(--line); }
   #qInfo { font-size: 13px; color: #4a4055; }
   #qInfo b { color: var(--purple-deep); font-size: 15px; }
   #qInfo .qhint { color: var(--muted); font-size: 11.5px; }
@@ -441,6 +442,32 @@ async function load() {
   renderOrders();
 }
 
+/* ---------- 款式图：预约的款式名能对上图库就带图 ---------- */
+let STYLE_IMGS = null; // [{name, img}]
+async function loadStyleImgs() {
+  if (STYLE_IMGS) return STYLE_IMGS;
+  try {
+    const text = await fetch("/knowledge/03_styles.jsonl").then((r) => r.text());
+    STYLE_IMGS = text.split("\n").filter((l) => l.trim()).map((l) => {
+      const j = JSON.parse(l);
+      return { name: j.name, img: j.img };
+    });
+  } catch {
+    STYLE_IMGS = [];
+  }
+  return STYLE_IMGS;
+}
+
+function styleImgFor(styleText) {
+  const s = String(styleText || "").trim();
+  if (!s || !STYLE_IMGS) return "";
+  // 先精确匹配，再互相包含
+  let hit = STYLE_IMGS.find((x) => x.name === s);
+  if (!hit) hit = STYLE_IMGS.find((x) => s.includes(x.name) || x.name.includes(s));
+  return hit ? hit.img : "";
+}
+loadStyleImgs();
+
 /* ---------- 每周固定：改完一次性保存 ---------- */
 function renderWeekly() {
   const names = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -592,10 +619,12 @@ function openOrderDetail(id) {
   if (!o) return;
   detailId = id;
   $("dTitle").textContent = `${o.date.slice(5).replace("-", "/")} ${o.start}–${o.end}`;
+  const styleImg = styleImgFor(o.style);
   $("dBody").innerHTML = `
     <div class="dline"><span>客人</span><b>${o.name}</b></div>
     ${o.contact ? `<div class="dline"><span>联系</span><b>${o.contact}</b></div>` : ""}
     <div class="dline"><span>款式</span><b>${o.style || "待定"}</b></div>
+    ${styleImg ? `<div class="dline"><span></span><img class="dstyle-img" src="${styleImg}" alt="${o.style}" loading="lazy"></div>` : ""}
     ${o.price ? `<div class="dline"><span>价格</span><b>¥${o.price}</b></div>` : ""}
     ${o.note ? `<div class="dline"><span>备注</span><b>${o.note}</b></div>` : ""}
     <div class="dline"><span>状态</span><b>${o.statusText}${o.source === "manual" ? "（手记）" : ""}</b></div>`;
