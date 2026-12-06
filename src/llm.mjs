@@ -299,6 +299,11 @@ async function callLLM(messages, tools) {
  */
 export async function chat(history, image) {
   let vision = null;
+  // 前端传的是 data URL 字符串，这里拆成 {mime, data}
+  if (typeof image === "string" && image.startsWith("data:")) {
+    const m = image.match(/^data:(image\/[\w.+-]+);base64,(.+)$/s);
+    image = m ? { mime: m[1], data: m[2] } : null;
+  }
   if (image?.data) {
     try {
       vision = await analyzeImage(image.data, image.mime);
@@ -306,7 +311,6 @@ export async function chat(history, image) {
       vision = { ok: false, error: String(e.message || e) };
     }
   }
-
   // 款式参考价清单：让模型直接报「这一款多少钱」，而不是拿分类价格自己拼
 function stylePriceBlock() {
   const rows = STYLES.map((s) => {
