@@ -222,6 +222,19 @@
   .dline span { color: var(--muted); flex-shrink: 0; }
   .dline b { font-weight: 600; text-align: right; word-break: break-all; }
   .dstyle-img { max-width: 180px; border-radius: 10px; display: block; border: 1px solid var(--line); }
+  .q-imgrow { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .q-imgrow .imgbtn {
+    border: 1.5px dashed var(--line); background: #fff; color: var(--muted);
+    border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .q-imgrow .imgbtn:hover { border-color: var(--purple-mid); color: var(--purple-deep); }
+  .q-imgprev { position: relative; width: 44px; height: 44px; }
+  .q-imgprev img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+  .q-imgprev button {
+    position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%;
+    border: none; background: var(--danger); color: #fff; font-size: 11px; cursor: pointer; line-height: 1;
+  }
+  .q-imghint { font-size: 11px; color: var(--muted); }
   #qInfo { font-size: 13px; color: #4a4055; }
   #qInfo b { color: var(--purple-deep); font-size: 15px; }
   #qInfo .qhint { color: var(--muted); font-size: 11.5px; }
@@ -316,6 +329,16 @@
         <option value="4">做 4 小时</option>
       </select>
       <input type="text" id="qStyle" placeholder="什么款（可不填）" autocomplete="off">
+    </div>
+
+    <div class="q-imgrow" id="qImgRow">
+      <button class="imgbtn" id="qImgBtn" type="button">🖼 参考图</button>
+      <input type="file" id="qImgFile" accept="image/*" style="display:none">
+      <div class="q-imgprev" id="qImgPrev" style="display:none">
+        <img id="qImgThumb" alt="">
+        <button id="qImgDel" type="button">×</button>
+      </div>
+      <span class="q-imghint" id="qImgHint">客人发的参考图，可不传</span>
     </div>
 
     <button class="more-toggle" id="qMoreToggle">＋ 微信、备注</button>
@@ -619,7 +642,8 @@ function openOrderDetail(id) {
   if (!o) return;
   detailId = id;
   $("dTitle").textContent = `${o.date.slice(5).replace("-", "/")} ${o.start}–${o.end}`;
-  const styleImg = styleImgFor(o.style);
+  // 自己传的参考图优先，没有再试图库匹配
+  const styleImg = o.img || styleImgFor(o.style);
   $("dBody").innerHTML = `
     <div class="dline"><span>客人</span><b>${o.name}</b></div>
     ${o.contact ? `<div class="dline"><span>联系</span><b>${o.contact}</b></div>` : ""}
@@ -677,10 +701,56 @@ function openQuick(date, from, to) {
   $("qInfo").innerHTML = `<b>${date.slice(5).replace("-", "/")} ${d?.weekday || ""}</b>　${from} 开始<span class="qhint">（这段原本空到 ${to}）</span>`;
   $("qName").value = "";
   $("qStyle").value = "";
+  clearQImg();
   $("qMore").classList.remove("open");
   $("quickSheet").classList.add("on");
   setTimeout(() => $("qName").focus(), 180);
 }
+
+/* ---------- 记单参考图：压缩后随预约存 ---------- */
+let qImgData = null;
+
+function clearQImg() {
+  qImgData = null;
+  $("qImgFile").value = "";
+  $("qImgPrev").style.display = "none";
+  $("qImgHint").textContent = "客人发的参考图，可不传";
+  $("qImgBtn").style.display = "";
+}
+
+$("qImgBtn").onclick = () => $("qImgFile").click();
+$("qImgDel").onclick = (e) => { e.stopPropagation(); clearQImg(); };
+
+$("qImgFile").onchange = () => {
+  const f = $("qImgFile").files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      // 压到最长边 800，webp q0.8；太大的再降
+      const scale = Math.min(1, 800 / Math.max(im.width, im.height));
+      const w = Math.round(im.width * scale), h = Math.round(im.height * scale);
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      cv.getContext("2d").drawImage(im, 0, 0, w, h);
+      let data = cv.toDataURL("image/webp", 0.8);
+      if (!data.startsWith("data:image/webp")) data = cv.toDataURL("image/jpeg", 0.8);
+      if (data.length > 700_000) {
+        toast("图太大了，截一下再传");
+        clearQImg();
+        return;
+      }
+      qImgData = data;
+      $("qImgThumb").src = data;
+      $("qImgPrev").style.display = "block";
+      $("qImgBtn").style.display = "none";
+      $("qImgHint").textContent = "已选好，存进这条预约";
+    };
+    im.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+};
 
 $("qCancel").onclick = () => $("quickSheet").classList.remove("on");
 $("quickSheet").onclick = (e) => { if (e.target === $("quickSheet")) $("quickSheet").classList.remove("on"); };
@@ -701,6 +771,7 @@ $("qSave").onclick = async () => {
     contact: $("qContact").value,
     style: $("qStyle").value,
     note: $("qNote").value,
+    img: qImgData || undefined,
   };
   const r = await fetch(window.API_BASE + "/api/orders/create", {
     method: "POST",

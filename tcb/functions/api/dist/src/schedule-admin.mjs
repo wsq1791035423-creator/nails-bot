@@ -239,7 +239,7 @@ function nextOrderId(d) {
 }
 
 /** 店主手动补录一单（客人是微信/当面约的） */
-export async function createOrder({ date, start, hours, name, contact, style, price, note }) {
+export async function createOrder({ date, start, hours, name, contact, style, price, note, img }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return { error: "日期格式不对" };
   if (!/^\d{2}:\d{2}$/.test(start || "")) return { error: "时间格式不对，要 14:30 这种" };
   if (!name || !String(name).trim()) return { error: "客人的称呼填一下吧" };
@@ -288,6 +288,7 @@ export async function createOrder({ date, start, hours, name, contact, style, pr
     shape: "",
     hours: dur,
     note: (note || "").trim(),
+    img: typeof img === "string" && img.startsWith("data:image/") ? img : "",
     status: "confirmed", // 店主自己录的，默认已确认
     source: "manual",
     createdAt: new Date().toISOString(),
