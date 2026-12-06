@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LLM_BASE, LLM_KEY, MODELS } from "./env.mjs";
 import { recommend, priceForStyle } from "./recommend-core.mjs";
+import { quote } from "./pricing-core.mjs";
+import { skuIdsFor, STYLE_TO_SKU } from "./style-map.mjs";
 import { systemPrompt } from "./prompts.mjs";
 import { checkSlots, bookSlot, upcoming, todayStr, updateOrder, findOrders, listOrders } from "./schedule.mjs";
 import { analyzeImage } from "./vision.mjs";
@@ -71,6 +73,23 @@ export const TOOLS = [
           returning: { type: "boolean", description: "是不是老顾客（回头客），是的话打 95 折" },
         },
         required: ["style_id"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "quote_custom",
+      description:
+        "按做法组合算价（不按图库款式）。客人发图后又补充/纠正做法时，用它把「识别到的 + 补充的」合起来重算报价。styles 传做法名数组，比如 [\"法式\",\"雕花\"]。",
+      parameters: {
+        type: "object",
+        properties: {
+          styles: { type: "array", items: { type: "string" }, description: "做法名：法式、波点、腮红、渐变、晕染、手绘、卡通、贴钻、堆钻、浮雕、拼钻、雕花、醋酸、魔镜粉、蹭粉、亮片" },
+          base_id: { type: "string", description: "基础项目：B1本甲（默认）/B2甲膜/B3高位半贴/B4浅贴延长" },
+          returning: { type: "boolean", description: "老顾客打 95 折" },
+        },
+        required: ["styles"],
       },
     },
   },
@@ -235,6 +254,28 @@ async function runTool(name, args) {
       lines: p.lines.map((l) => `${l.label}：${l.amount}`),
       extra: p.extraText || null,
       discount: p.discount ? `${p.discount.label} ${p.discount.zhe} 折，省 ${p.discount.savedText}` : null,
+    };
+  }
+
+  // 按做法自由组合算价：客人补充/纠正做法后重算报价用
+  if (name === "quote_custom") {
+    const names = Array.isArray(args.styles) ? args.styles.map((s) => String(s).trim()).filter(Boolean) : [];
+    if (!names.length) return { error: "styles 至少给一个做法名" };
+    const ids = skuIdsFor(names);
+    const missed = names.filter((n) => !STYLE_TO_SKU[n]);
+    const baseId = ["B1", "B2", "B3", "B4"].includes(args.base_id) ? args.base_id : "B1";
+    const r = quote(PRICING, {
+      baseId,
+      styles: ids.map((id) => ({ id, fingers: 10 })),
+      returning: !!args.returning,
+    });
+    return {
+      styles: names,
+      total: r.cancelled ? "订单取消" : `¥${r.totalMin}`,
+      duration: r.durationText,
+      lines: r.lines.map((l) => `${l.label}：${l.amount}`),
+      missed: missed.length ? `这几个做法不在价目表里，没算钱：${missed.join("、")}` : null,
+      note: "按整手算的；只做几个手指的话，跟客人说按指另算",
     };
   }
 
