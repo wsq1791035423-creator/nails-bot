@@ -87,6 +87,9 @@
     background: var(--purple-light); color: var(--purple-deep);
     border-radius: 999px; font-size: 11.5px;
   }
+  .hello-slow {
+    margin-top: 8px; font-size: 11.5px; color: var(--muted);
+  }
   .hello-note {
     margin: 18px auto 0; max-width: 300px; text-align: center;
     font-size: 11px; color: var(--muted); line-height: 1.6; opacity: .85;
@@ -192,6 +195,7 @@
   .typing .dots i:nth-child(2) { animation-delay: .15s; }
   .typing .dots i:nth-child(3) { animation-delay: .3s; }
   @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+  .typing-note { font-size: 11.5px; color: var(--muted); margin-left: 2px; }
 
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(16px);
@@ -224,7 +228,8 @@
       <div class="hello-avatar"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
       <h1>美甲预约bot</h1>
       <p class="hello-hi">你好呀～我是这边的接待，价格、款式、档期都可以问我。</p>
-      <p class="hello-limit">每天最多聊 5 轮，想好多问哪句哦</p>
+      <p class="hello-limit">每天最多聊 6 轮，想好多问哪句哦</p>
+      <p class="hello-slow">第一次回复会慢几秒（我在开机），发图识别也要十几秒，别急</p>
     </div>
     <div class="actions">
       <button class="action" data-img="1">
@@ -335,11 +340,14 @@ function addMsg(role, text, cards) {
   return wrap;
 }
 
-function addTyping() {
+function addTyping(withImage) {
   const el = document.createElement("div");
   el.className = "typing";
   el.id = "typing";
-  el.innerHTML = `<div class="avatar">✨</div><span class="dots"><i></i><i></i><i></i></span>`;
+  const note = withImage
+    ? `<span class="dots"><i></i><i></i><i></i></span><span class="typing-note">识别图片中，要十几秒…</span>`
+    : `<span class="dots"><i></i><i></i><i></i></span>`;
+  el.innerHTML = `<div class="avatar">✨</div>${note}`;
   $("chat").appendChild(el);
   $("chat").scrollTop = $("chat").scrollHeight;
 }
@@ -361,7 +369,7 @@ function showLimit(message) {
   $("send").disabled = true;
   $("imgbtn").style.pointerEvents = "none";
   $("imgbtn").style.opacity = ".4";
-  $("tip").textContent = "每天最多聊 5 轮，明天 0 点恢复";
+  $("tip").textContent = "每天最多聊 6 轮，明天 0 点恢复";
 }
 
 async function send(text) {
@@ -379,7 +387,7 @@ async function send(text) {
     content: (text.trim() || "（我发了一张图）") + (img ? "（附了一张参考图）" : ""),
   });
   if (img) clearImage();
-  addTyping();
+  addTyping(!!img);
 
   try {
     const res = await fetch(window.API_BASE + "/api/chat", {
