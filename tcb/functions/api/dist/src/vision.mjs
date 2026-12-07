@@ -64,6 +64,7 @@ const PROMPT = `你是美甲款式识别器。看这张图，只输出一个 JSO
   "length": 从 [短, 中, 长, 延长] 里选,
   "shape": 从 [方圆, 椭圆, 方, 圆, 杏仁, 尖杏仁, 尖椭圆, 尖, 梯形, 看不清] 里选,
   "nail_bed": 从 [短宽, 长窄, 正常, 看不清] 里选（判断客人的甲床）,
+  "finger_counts": 对象，键是做法名（贴钻/堆钻/浮雕/拼钻/雕花/卡通这类按指收的），值是图里实际做了这个做法的手指数（0–10）。只数按指收的，别的不用填。看不清就估一个最接近的整数,
   "confidence": 0 到 1 之间的小数,
   "note": 一句话补充，比如"手部特写，甲面偏薄"
 }
@@ -83,6 +84,7 @@ const PROMPT = `你是美甲款式识别器。看这张图，只输出一个 JSO
   只是"有光泽""亮亮的""反光"不算醋酸——那是封层或亮片，不要写。
 - 海莉粉 / 魔镜粉：整片甲面像镀了一层珠光或镜面薄膜，有金属感光泽，没有颗粒
 - 贴钻：明显的水钻、钻石，有切割反光
+  按指收的要在 finger_counts 里数清楚做了几个手指（比如只有 2 根贴了钻，就写 2，别写 10）
 - 浮雕：凸起的立体花纹，不是平的
 - 晕染：颜色像水彩一样化开，边界不规则，没有固定方向
 - 渐变：颜色从一种过渡到另一种，有明确方向（指尖深甲根浅、或斜向），能看出层次
@@ -183,7 +185,15 @@ export async function analyzeImage(base64, mime = "image/jpeg") {
   const styleIds = skuIdsFor(finalStyles);
   const labels = styleLabelsFor(finalStyles);
 
-  // 用视觉识别出的做法，按「整手」估一个价
+  // 按指收的做法，用识图数出来的手指数；没数出来就按 2 指（点缀），不按整手
+  const counts = analysis.finger_counts && typeof analysis.finger_counts === "object" ? analysis.finger_counts : {};
+  const perFingerCount = {};
+  for (const [tech, n] of Object.entries(counts)) {
+    const num = Math.max(1, Math.min(10, Math.round(Number(n) || 0)));
+    for (const sku of STYLE_TO_SKU[tech] || []) perFingerCount[sku] = num;
+  }
+
+  // 用视觉识别出的做法，按「实际手指数」估一个价
   const fakeStyle = {
     id: "VISION",
     name: "参考图",
@@ -199,6 +209,7 @@ export async function analyzeImage(base64, mime = "image/jpeg") {
     },
     style_ids: styleIds,
     style_labels: labels,
+    finger_counts: perFingerCount,
   };
   const quote = priceForStyle(PRICING, fakeStyle);
   const similar = matchSimilar(analysis).map((s) => ({

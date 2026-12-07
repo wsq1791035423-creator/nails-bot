@@ -86,6 +86,7 @@ export const TOOLS = [
         type: "object",
         properties: {
           styles: { type: "array", items: { type: "string" }, description: "做法名：法式、波点、腮红、渐变、晕染、手绘、卡通、贴钻、堆钻、浮雕、拼钻、雕花、醋酸、魔镜粉、蹭粉、亮片" },
+          finger_counts: { type: "object", description: "按指收的做法各做了几个手指，如 {\"贴钻\":3}。客人说了就传，没说别传" },
           base_id: { type: "string", description: "基础项目：B1本甲（默认）/B2甲膜/B3高位半贴/B4浅贴延长" },
           returning: { type: "boolean", description: "老顾客打 95 折" },
         },
@@ -264,9 +265,18 @@ async function runTool(name, args) {
     const ids = skuIdsFor(names);
     const missed = names.filter((n) => !STYLE_TO_SKU[n]);
     const baseId = ["B1", "B2", "B3", "B4"].includes(args.base_id) ? args.base_id : "B1";
+
+    // 按指收的做法：客人说了几个手指就用几个；没说就按 2 指（点缀），不按整手
+    const counts = args.finger_counts && typeof args.finger_counts === "object" ? args.finger_counts : {};
+    const PER_FINGER = new Set(["S4", "S5", "S6", "S6C"]);
+    const fingerOf = (id) => {
+      if (counts[id] != null && Number(counts[id]) > 0) return Math.min(10, Math.round(Number(counts[id])));
+      return PER_FINGER.has(id) ? 2 : 10;
+    };
+
     const r = quote(PRICING, {
       baseId,
-      styles: ids.map((id) => ({ id, fingers: 10 })),
+      styles: ids.map((id) => ({ id, fingers: fingerOf(id) })),
       returning: !!args.returning,
     });
     return {
@@ -275,7 +285,7 @@ async function runTool(name, args) {
       duration: r.durationText,
       lines: r.lines.map((l) => `${l.label}：${l.amount}`),
       missed: missed.length ? `这几个做法不在价目表里，没算钱：${missed.join("、")}` : null,
-      note: "按整手算的；只做几个手指的话，跟客人说按指另算",
+      note: "贴钻/拼钻/雕花/卡通这类按指收：客人说了几个手指就传 finger_counts 按那个算，没说默认按 2 指点缀算",
     };
   }
 

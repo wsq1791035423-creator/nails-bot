@@ -49,8 +49,10 @@ export function priceForStyle(pricing, style, opts = {}) {
   if (complexBead) ids = ids.map((id) => (id === "S6" ? "S6C" : id));
 
   const fingers = 10;
-  // 按指计的做法默认只做 2 根；名字写「全手/整手/复杂」的才算满 10 根
+  // 按指计的做法：优先用识图/传入的手指数；没有就按 2 指（点缀），不按整手
+  const fc = style.finger_counts || opts.fingerCounts || {};
   const fingerOf = (id) => {
+    if (fc[id] != null && Number(fc[id]) > 0) return Math.min(10, Math.round(Number(fc[id])));
     if (id === "S6" || id === "S6C") return complexBead ? 10 : 2;
     if (id === "S5") return /全手|整手/.test(style.name || "") ? 10 : 2;
     return fingers;
