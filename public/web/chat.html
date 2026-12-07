@@ -478,11 +478,29 @@ $("imgfile").onchange = () => {
   if (!f) return;
   const reader = new FileReader();
   reader.onload = () => {
-    pendingImage = reader.result;
-    $("pimg").src = pendingImage;
-    $("preview").style.display = "flex";
-    $("imgfile").value = "";
+    // 统一转成 JPG 并压缩：手机原图太大，HEIC 也可能识别不了
+    const im = new Image();
+    im.onload = () => {
+      const scale = Math.min(1, 1280 / Math.max(im.width, im.height));
+      const w = Math.max(1, Math.round(im.width * scale));
+      const h = Math.max(1, Math.round(im.height * scale));
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      cv.getContext("2d").drawImage(im, 0, 0, w, h);
+      pendingImage = cv.toDataURL("image/jpeg", 0.82);
+      $("pimg").src = pendingImage;
+      $("preview").style.display = "flex";
+      $("imgfile").value = "";
+    };
+    im.onerror = () => {
+      pendingImage = null;
+      $("preview").style.display = "none";
+      $("imgfile").value = "";
+      toast("这张图格式读不了，换成 JPG/PNG 或截图发我");
+    };
+    im.src = reader.result;
   };
+  reader.onerror = () => toast("图片读取失败，再选一次");
   reader.readAsDataURL(f);
 };
 function clearImage() {

@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LLM_BASE, LLM_KEY, MODELS } from "./env.mjs";
 import { priceForStyle } from "./recommend-core.mjs";
-import { skuIdsFor, styleLabelsFor } from "./style-map.mjs";
+import { skuIdsFor, styleLabelsFor, STYLE_TO_SKU } from "./style-map.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "..");
