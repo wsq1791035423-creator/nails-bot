@@ -24,7 +24,7 @@ const ACETATE_EXAMPLES = ["acetate_02.jpeg", "acetate_03.jpeg", "acetate_04.jpeg
 
 // 手绘参考样本：手绘经常被波点/法式盖过去认不出来，给两个例子
 const HANDDRAW_EXAMPLES = ["013_手绘渐变腮红法式猫眼.jpeg", "017_卡通法式.jpeg"]
-  .map((f) => path.join(ROOT, "data", "styles", f))
+  .map((f) => path.join(ROOT, "data", "reference", "handdrawn", f))
   .filter((p) => fs.existsSync(p))
   .map((p) => ({
     type: "image_url",
