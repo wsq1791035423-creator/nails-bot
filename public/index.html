@@ -507,15 +507,20 @@ $("scrollCue").onclick = scrollToActions;
 $("scrollCue").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToActions(); } };
 
 // 上滑后才弹出入口卡片；点提示也可以展开
-// 用全局捕获，避免微信/Safari 把事件落在 body 或顶部而不是 #welcome
+// 只有真实手势之后才响应滚动，避免打开页面时浏览器恢复滚动位置导致自动展开
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+let gestureArmed = false;
 function revealOnScroll() {
-  if ($("welcome").scrollTop > 4 || window.scrollY > 4) revealActions();
+  if (gestureArmed && ($("welcome").scrollTop > 4 || window.scrollY > 4)) revealActions();
 }
 $("welcome").addEventListener("scroll", revealOnScroll, { passive: true });
 window.addEventListener("scroll", revealOnScroll, { passive: true });
 
 let gestureStartY = 0;
-function gestureStart(y) { gestureStartY = y || 0; }
+function gestureStart(y) {
+  gestureStartY = y || 0;
+  gestureArmed = true;
+}
 function gestureMove(y) {
   if (gestureStartY && gestureStartY - y > 6) revealActions();
 }
@@ -538,7 +543,10 @@ document.addEventListener("pointerup", (e) => {
   if (e.pointerType === "touch") gestureMove(e.clientY);
 }, { passive: true, capture: true });
 document.addEventListener("wheel", (e) => {
-  if (e.deltaY > 0) revealActions();
+  if (e.deltaY > 0) {
+    gestureArmed = true;
+    revealActions();
+  }
 }, { passive: true, capture: true });
 
 // 首屏不显示输入框，避免挡住上滑提示；上滑或进入对话后再显示
