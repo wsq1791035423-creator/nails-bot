@@ -48,7 +48,7 @@
   "rules": {
     "min_notice_hours": 0,
     "max_days_ahead": 30,
-    "max_per_day": 2,
+    "max_per_day": 0,
     "slot_hours": 2.5,
     "timezone": "Asia/Shanghai",
     "accept_until": "2026-12-19"

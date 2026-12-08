@@ -127,7 +127,7 @@ export async function upcomingDays(n = 21) {
         );
     const tooSoon = free.length > 0 && bookable.length === 0;
 
-    const maxPerDay = d.rules.max_per_day ?? 2;
+    const maxPerDay = d.rules.max_per_day ?? 0;
     out.push({
       date,
       weekday: WEEK_CN[weekdayOf(date)],
@@ -145,7 +145,8 @@ export async function upcomingDays(n = 21) {
       tooSoon,
       noticeHours: noticeH,
       maxPerDay,
-      full: orders.length >= maxPerDay || (eff.ranges.length > 0 && bookable.length === 0),
+      // 只按时间段是否还有空档判断是否已约满，不看当天单数
+      full: eff.ranges.length > 0 && bookable.length === 0,
     });
   }
   return out;
@@ -272,9 +273,9 @@ export async function createOrder({ date, start, hours, name, contact, style, pr
     if (!inside) warnings.push(`这单 ${start}–${end} 不在你设的营业时间内（${eff.ranges.map((r) => r[0] + "–" + r[1]).join("、")}）`);
   }
 
-  const maxPerDay = d.rules.max_per_day ?? 2;
+  const maxPerDay = d.rules.max_per_day ?? 0;
   const sameDay = (d.orders || []).filter((o) => o.date === date && ACTIVE.has(o.status)).length;
-  if (sameDay >= maxPerDay) warnings.push(`这天已经有 ${sameDay} 单，超过你设的每天 ${maxPerDay} 单上限了`);
+  if (maxPerDay > 0 && sameDay >= maxPerDay) warnings.push(`这天已经有 ${sameDay} 单，超过你设的每天 ${maxPerDay} 单上限了`);
 
   const entry = {
     id: nextOrderId(d),

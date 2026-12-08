@@ -149,9 +149,10 @@ export async function bookSlot({ date, start, name, contact, style, hours, price
     return { error: `${date} ${hit.start}–${hit.end} 已经约出去了`, available: left.available, freeText: left.freeText };
   }
 
-  const maxPerDay = data.rules.max_per_day ?? 2;
+  // max_per_day = 0 表示不限单数，只按时间段是否空闲判断
+  const maxPerDay = data.rules.max_per_day ?? 0;
   const dayCount = (data.orders || []).filter((o) => o.date === date && ACTIVE.has(o.status)).length;
-  if (dayCount >= maxPerDay) return { error: `${date} 已经约满 ${maxPerDay} 个了，换一天吧` };
+  if (maxPerDay > 0 && dayCount >= maxPerDay) return { error: `${date} 已经约满 ${maxPerDay} 个了，换一天吧` };
 
   const entry = {
     id: nextId(data),

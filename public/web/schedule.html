@@ -657,8 +657,8 @@ function renderSelectedDay() {
     const hint = d.tooSoon ? `<span class="d-off">不满 ${d.noticeHours} 小时不能约</span>` : "";
     body = `<div class="d-blocks">${blocks.join("") || hint || '<span class="d-off">无可用时段</span>'}</div>`;
     const tags = [];
-    if (d.orderCount) tags.push(`<span class="d-cnt">已约 ${d.orderCount}/${d.maxPerDay}</span>`);
-    if (d.orderCount >= d.maxPerDay) tags.push(`<span class="d-full">已约满</span>`);
+    if (d.orderCount) tags.push(`<span class="d-cnt">已约 ${d.orderCount} 单</span>`);
+    if (d.full) tags.push(`<span class="d-full">时间已约满</span>`);
     if (d.overridden) tags.push(`<span class="d-ov">单独设置</span>`);
     if (tags.length) body += `<div class="d-tags">${tags.join("")}</div>`;
     if (d.note) body += `<div class="d-note">${d.note}</div>`;

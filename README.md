@@ -145,7 +145,7 @@ python scripts/import-from-docx.py "C:\Users\你\Desktop\你的文件.docx"
   },
   "rules": {
     "min_notice_hours": 24,    // 至少提前一天
-    "max_per_day": 2,          // 一天最多两单
+    "max_per_day": 0,          // 0 = 不限单数，按时间段空档判断
     "slot_hours": 2.5          // 每单占多久
   }
 }

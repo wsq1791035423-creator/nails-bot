@@ -20,7 +20,7 @@ export const useKV = Boolean(KV_URL && KV_TOKEN);
 const DEFAULT_CONFIG = {
   weekly: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
   exceptions: {},
-  rules: { min_notice_hours: 24, max_days_ahead: 30, max_per_day: 2, slot_hours: 2.5 },
+  rules: { min_notice_hours: 24, max_days_ahead: 30, max_per_day: 0, slot_hours: 2.5 },
 };
 
 // ---------- KV 读写（零依赖，直接打 Upstash REST）----------
