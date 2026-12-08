@@ -441,7 +441,7 @@
     <div class="sd">输入店主密码后，才能记单、取消、改时间。客人打开只能查看。</div>
     <div class="form-row">
       <label>密码</label>
-      <input type="password" id="ownerKey" autocomplete="current-password" placeholder="店主密码">
+      <input type="password" id="ownerKey" autocomplete="current-password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="店主密码">
     </div>
     <div class="sheet-foot">
       <button id="ownerCancel">取消</button>
@@ -1004,7 +1004,9 @@ $("ownerSheet").onclick = (e) => { if (e.target === $("ownerSheet")) $("ownerShe
 $("ownerKey").onkeydown = (e) => { if (e.key === "Enter") $("ownerSave").click(); };
 
 $("ownerSave").onclick = async () => {
-  const key = $("ownerKey").value;
+  const key = $("ownerKey").value
+    .replace(/[０-９]/g, (d) => String(d.charCodeAt(0) - 65248))
+    .replace(/\s/g, "");
   if (!key) { toast("输入店主密码"); return; }
   $("ownerSave").disabled = true;
   try {
