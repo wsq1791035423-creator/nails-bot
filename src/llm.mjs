@@ -348,6 +348,13 @@ async function callLLM(messages, tools) {
   return JSON.parse(text);
 }
 
+// 兼容内容为空或 content 分段返回，避免把 undefined 传给页面
+function messageText(msg) {
+  if (typeof msg?.content === "string") return msg.content;
+  if (Array.isArray(msg?.content)) return msg.content.map((p) => p?.text || "").join("");
+  return "";
+}
+
 /**
  * 跑一轮对话（含工具调用）
  * @param {Array} history [{role:"user"|"assistant", content}]
@@ -462,10 +469,12 @@ function stylePriceBlock() {
 
     const toolCalls = msg.tool_calls || [];
     if (!toolCalls.length) {
-      return finalize({ reply: msg.content || "", cards, toolLog, vision });
+      const text = messageText(msg).trim();
+      if (!text) console.warn("LLM 空回复:", JSON.stringify(data).slice(0, 400));
+      return finalize({ reply: text || "我这边刚才没接上，你再说一次，我马上接着算。", cards, toolLog, vision });
     }
 
-    messages.push({ role: "assistant", content: msg.content || "", tool_calls: toolCalls });
+    messages.push({ role: "assistant", content: messageText(msg), tool_calls: toolCalls });
     for (const tc of toolCalls) {
       let args = {};
       try {

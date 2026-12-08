@@ -140,8 +140,12 @@ export async function handle(req, res) {
         // 读不到就按自动算价，不影响对话
       }
       const result = await chat(body.messages ?? [], body.image);
+      const safeResult = result && typeof result === "object" ? result : {};
+      if (typeof safeResult.reply !== "string" || !safeResult.reply.trim()) {
+        safeResult.reply = "我这边刚才没接上，你再说一次，我马上接着算。";
+      }
       res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
-      res.end(JSON.stringify(result));
+      res.end(JSON.stringify(safeResult));
     } catch (e) {
       res.writeHead(500, { "content-type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ error: String(e.message || e) }));

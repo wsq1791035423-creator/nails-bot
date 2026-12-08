@@ -461,12 +461,15 @@ async function send(text) {
     if (data.error) {
       addMsg("bot", "哎呀出错了：" + data.error);
     } else {
-      history.push({ role: "assistant", content: data.reply });
+      const reply = typeof data.reply === "string" && data.reply.trim()
+        ? data.reply
+        : "我这边刚才没接上，你再说一次，我马上接着算。";
+      history.push({ role: "assistant", content: reply });
       const cardNote = data.cards?.length
         ? "\n（这一轮推荐的款式：" + data.cards.map((c) => `${c.id} ${c.name} ${c.priceText}`).join("；") + "）"
         : "";
       history[history.length - 1].content += cardNote;
-      addMsg("bot", data.reply, data.cards);
+      addMsg("bot", reply, data.cards);
     }
   } catch (e) {
     delTyping();
