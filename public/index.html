@@ -246,7 +246,7 @@
   }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
-<link rel="stylesheet" href="/web/ui.css">
+<link rel="stylesheet" href="/web/ui.css?v=20261208-3">
 </head>
 <body>
 
@@ -491,7 +491,9 @@ $("input").oninput = () => {
 
 /* 首屏上滑提示 */
 function revealActions() {
+  if ($("welcome").classList.contains("hide")) return;
   $("welcome").classList.add("show-actions");
+  $("inputbar").classList.remove("welcome-hidden");
 }
 function scrollToActions() {
   revealActions();
@@ -502,37 +504,39 @@ $("scrollCue").onclick = scrollToActions;
 $("scrollCue").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToActions(); } };
 
 // 上滑后才弹出入口卡片；点提示也可以展开
-// 同时监听 scroll / touch / pointer，兼容微信、Safari 和手机浏览器的轻滑
-$("welcome").addEventListener("scroll", () => {
-  if ($("welcome").scrollTop > 4) revealActions();
-}, { passive: true });
+// 用全局捕获，避免微信/Safari 把事件落在 body 或顶部而不是 #welcome
+function revealOnScroll() {
+  if ($("welcome").scrollTop > 4 || window.scrollY > 4) revealActions();
+}
+$("welcome").addEventListener("scroll", revealOnScroll, { passive: true });
+window.addEventListener("scroll", revealOnScroll, { passive: true });
 
 let gestureStartY = 0;
 function gestureStart(y) { gestureStartY = y || 0; }
 function gestureMove(y) {
   if (gestureStartY && gestureStartY - y > 6) revealActions();
 }
-$("welcome").addEventListener("touchstart", (e) => {
+document.addEventListener("touchstart", (e) => {
   gestureStart(e.touches[0]?.clientY);
-}, { passive: true });
-$("welcome").addEventListener("touchmove", (e) => {
+}, { passive: true, capture: true });
+document.addEventListener("touchmove", (e) => {
   gestureMove(e.touches[0]?.clientY || 0);
-}, { passive: true });
-$("welcome").addEventListener("touchend", (e) => {
+}, { passive: true, capture: true });
+document.addEventListener("touchend", (e) => {
   gestureMove(e.changedTouches[0]?.clientY || 0);
-}, { passive: true });
-$("welcome").addEventListener("pointerdown", (e) => {
+}, { passive: true, capture: true });
+document.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "touch") gestureStart(e.clientY);
-}, { passive: true });
-$("welcome").addEventListener("pointermove", (e) => {
+}, { passive: true, capture: true });
+document.addEventListener("pointermove", (e) => {
   if (e.pointerType === "touch") gestureMove(e.clientY);
-}, { passive: true });
-$("welcome").addEventListener("pointerup", (e) => {
+}, { passive: true, capture: true });
+document.addEventListener("pointerup", (e) => {
   if (e.pointerType === "touch") gestureMove(e.clientY);
-}, { passive: true });
-$("welcome").addEventListener("wheel", (e) => {
+}, { passive: true, capture: true });
+document.addEventListener("wheel", (e) => {
   if (e.deltaY > 0) revealActions();
-}, { passive: true });
+}, { passive: true, capture: true });
 
 // 首屏不显示输入框，避免挡住上滑提示；上滑或进入对话后再显示
 function syncInputbar() {
@@ -540,7 +544,7 @@ function syncInputbar() {
   const onWelcome = !welcome.classList.contains("hide");
   const canScroll = welcome.scrollHeight > welcome.clientHeight + 20;
   const isMobile = window.innerWidth <= 640;
-  const show = !onWelcome || (!isMobile && !canScroll) || welcome.scrollTop > 60;
+  const show = !onWelcome || welcome.classList.contains("show-actions") || (!isMobile && !canScroll) || welcome.scrollTop > 60;
   $("inputbar").classList.toggle("welcome-hidden", !show);
 }
 $("welcome").addEventListener("scroll", syncInputbar, { passive: true });
