@@ -246,6 +246,7 @@
   }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
+<link rel="stylesheet" href="/web/ui.css">
 </head>
 <body>
 
@@ -274,8 +275,8 @@
       <p class="hello-slow">第一次回复会慢几秒，发图识别也要十几秒，别急</p>
     </div>
     <div class="scroll-cue" id="scrollCue" role="button" tabindex="0" aria-label="上滑查看功能入口">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></svg>
-      <span>上滑，选择你想做的</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 10 6 6 6-6"/></svg>
+      <span>选择下方服务，或直接发图咨询</span>
       <span class="scroll-sub">发图看价 · 价格表 · 档期查看</span>
     </div>
     <div class="actions">
@@ -490,6 +491,7 @@ $("input").oninput = () => {
 
 /* 首屏上滑提示 */
 function scrollToActions() {
+  $("inputbar").classList.remove("welcome-hidden");
   document.querySelector(".actions")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 $("scrollCue").onclick = scrollToActions;
@@ -500,7 +502,8 @@ function syncInputbar() {
   const welcome = $("welcome");
   const onWelcome = !welcome.classList.contains("hide");
   const canScroll = welcome.scrollHeight > welcome.clientHeight + 20;
-  const show = !onWelcome || !canScroll || welcome.scrollTop > 60;
+  const isMobile = window.innerWidth <= 640;
+  const show = !onWelcome || (!isMobile && !canScroll) || welcome.scrollTop > 60;
   $("inputbar").classList.toggle("welcome-hidden", !show);
 }
 $("welcome").addEventListener("scroll", syncInputbar, { passive: true });

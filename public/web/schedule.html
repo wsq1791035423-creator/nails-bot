@@ -262,14 +262,15 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
+<link rel="stylesheet" href="/web/ui.css">
 </head>
 <body>
 
 <header class="topbar">
   <div class="logo-area">
-    <div class="logo-mark">✦</div>
+    <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.1 2.4-5 6.7-5 11.2 0 3.9 2 7.2 5 7.2s5-3.3 5-7.2c0-4.5-1.9-8.8-5-11.2Z"/><path d="m9.6 10.4 2.4-2.5 2.4 2.5-2.4 2.5-2.4-2.5Z"/></svg></div>
     <div class="logo-text">
-      <b>档期管理</b>
+      <b>美甲预约 bot</b>
       <span>看哪天能约</span>
     </div>
   </div>
@@ -304,6 +305,7 @@
     <button class="btn-s primary btn-lg" id="addOrder" style="margin-bottom:14px">＋ 手动记一笔预约</button>
     <div id="orders"></div>
   </div>
+  <div class="page-foot">价格以到店确认为准，档期需本人确认</div>
 </div>
 
 <!-- 点空档快速记一笔 -->
@@ -330,11 +332,11 @@
     </div>
 
     <div class="q-imgrow" id="qImgRow">
-      <button class="imgbtn" id="qImgBtn" type="button">🖼 参考图</button>
+      <button class="imgbtn" id="qImgBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px;margin-right:5px"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>参考图</button>
       <input type="file" id="qImgFile" accept="image/*" style="display:none">
       <div class="q-imgprev" id="qImgPrev" style="display:none">
         <img id="qImgThumb" alt="">
-        <button id="qImgDel" type="button">×</button>
+        <button id="qImgDel" type="button" aria-label="删除参考图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" style="width:14px;height:14px"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <span class="q-imghint" id="qImgHint">客人发的参考图，可不传</span>
     </div>
@@ -571,54 +573,51 @@ function renderStats() {
     <div class="stat"><div class="n muted">${open.length}</div><div class="l">营业天数</div></div>`;
 }
 
+let selectedDate = null;
+
 function renderDays() {
-  if (!DATA.days.some((d) => !d.closed)) {
-    $("days").innerHTML = `<div class="empty-tip">还没设营业时间。跟我说一声哪天能约，我给你排上。</div>`;
+  if (!DATA.days.length) {
+    $("days").innerHTML = `<div class="empty-tip">还没有可显示的档期</div>`;
     return;
   }
+  if (!selectedDate || !DATA.days.some((d) => d.date === selectedDate)) {
+    selectedDate = (DATA.days.find((d) => !d.closed) || DATA.days[0]).date;
+  }
 
-  $("days").innerHTML = DATA.days
-    .map((d) => {
-      const md = d.date.slice(5).replace("-", "/");
-      let body;
+  $("days").innerHTML = `
+    <div class="calendar-grid">${DATA.days.map((d) => {
+      const closed = d.closed || (!d.freeSegments.length && !d.orderCount);
+      const cls = [
+        "cal-cell",
+        d.isToday ? "is-today" : "",
+        d.date === selectedDate ? "is-selected" : "",
+        closed ? "is-off" : "",
+        d.orderCount ? "is-booked" : "",
+        !closed && d.freeSegments.length ? "is-free" : "",
+      ].filter(Boolean).join(" ");
+      const status = d.closed ? "不可约" : d.full ? "已约满" : d.orderCount ? `已约 ${d.orderCount}` : d.freeSegments.length ? "可约" : "不可约";
+      return `<button type="button" class="${cls}" data-day="${d.date}" aria-label="${d.date} ${status}">
+        <span class="cal-week">${d.weekday}</span>
+        <span class="cal-date">${Number(d.date.slice(8))}</span>
+        <span class="cal-state">${status}</span>
+      </button>`;
+    }).join("")}</div>
+    <div class="calendar-legend">
+      <span><i class="legend-dot booked"></i>灰紫已约</span>
+      <span><i class="legend-dot free"></i>绿色可约</span>
+      <span><i class="legend-dot off"></i>灰色不可选</span>
+    </div>
+    <div id="dayDetail"></div>`;
 
-      if (d.closed) {
-        body = `<div class="d-blocks"><span class="d-off">休息</span></div>`;
-      } else {
-        const blocks = [
-          ...d.takenSegments.map(
-            (t) =>
-              `<span class="blk taken" data-order="${t.id}" title="点一下看详情 / 取消">${t.start}–${t.end} <span class="who">${t.name || ""}</span></span>`
-          ),
-          ...d.freeSegments.map((f) =>
-            isOwner()
-              ? `<span class="blk free" data-quick="${d.date}" data-from="${f[0]}" data-to="${f[1]}" title="点一下记一笔">${f[0]}–${f[1]} 空</span>`
-              : `<span class="blk free" style="cursor:default">${f[0]}–${f[1]} 空</span>`
-          ),
-        ];
-        const hint = d.tooSoon
-          ? `<span class="d-off">太近了，不满 ${d.noticeHours} 小时不能约</span>`
-          : "";
-        body = `<div class="d-blocks">${blocks.join("") || hint || '<span class="d-off">无可用时段</span>'}</div>`;
-
-        const tags = [];
-        if (d.orderCount) tags.push(`<span class="d-cnt">已约 ${d.orderCount}/${d.maxPerDay}</span>`);
-        if (d.orderCount >= d.maxPerDay) tags.push(`<span class="d-full">已约满</span>`);
-        else if (d.tooSoon) tags.push(`<span class="d-ov">不满 ${d.noticeHours} 小时</span>`);
-        if (d.overridden) tags.push(`<span class="d-ov">单独设置</span>`);
-        if (tags.length) body += `<div class="d-tags">${tags.join("")}</div>`;
-        if (d.note) body += `<div class="d-note">${d.note}</div>`;
-      }
-
-      return `<div class="day${d.isToday ? " today" : ""}">
-        <div class="d-date">${md}${d.isToday ? '<span class="d-today-tag">今天</span>' : ""}<small>${d.weekday}</small></div>
-        <div class="d-body">${body}</div>
-        <div class="d-actions">${isOwner() ? `<button class="btn-s primary" data-edit="${d.date}">改</button>` : ""}</div>
-      </div>`;
-    })
-    .join("");
+  renderSelectedDay();
 
   $("days").onclick = (e) => {
+    const cell = e.target.closest("[data-day]");
+    if (cell) {
+      selectedDate = cell.dataset.day;
+      renderDays();
+      return;
+    }
     const q = e.target.closest("[data-quick]");
     if (q) { if (isOwner()) openQuick(q.dataset.quick, q.dataset.from, q.dataset.to); return; }
     const o = e.target.closest("[data-order]");
@@ -626,6 +625,41 @@ function renderDays() {
     const b = e.target.closest("[data-edit]");
     if (b && isOwner()) openSheet(b.dataset.edit);
   };
+}
+
+function renderSelectedDay() {
+  const d = DATA.days.find((x) => x.date === selectedDate);
+  const box = $("dayDetail");
+  if (!d || !box) return;
+  const md = d.date.slice(5).replace("-", "/");
+  let body;
+  if (d.closed) {
+    body = `<div class="d-blocks"><span class="d-off">不可约</span></div>`;
+  } else {
+    const blocks = [
+      ...d.takenSegments.map((t) =>
+        `<span class="blk taken" data-order="${t.id}" title="点一下看详情">${t.start}–${t.end} <span class="who">${t.name || ""}</span></span>`
+      ),
+      ...d.freeSegments.map((f) =>
+        isOwner()
+          ? `<span class="blk free" data-quick="${d.date}" data-from="${f[0]}" data-to="${f[1]}" title="点一下记一笔">${f[0]}–${f[1]} 可约</span>`
+          : `<span class="blk free" style="cursor:default">${f[0]}–${f[1]} 可约</span>`
+      ),
+    ];
+    const hint = d.tooSoon ? `<span class="d-off">不满 ${d.noticeHours} 小时不能约</span>` : "";
+    body = `<div class="d-blocks">${blocks.join("") || hint || '<span class="d-off">无可用时段</span>'}</div>`;
+    const tags = [];
+    if (d.orderCount) tags.push(`<span class="d-cnt">已约 ${d.orderCount}/${d.maxPerDay}</span>`);
+    if (d.orderCount >= d.maxPerDay) tags.push(`<span class="d-full">已约满</span>`);
+    if (d.overridden) tags.push(`<span class="d-ov">单独设置</span>`);
+    if (tags.length) body += `<div class="d-tags">${tags.join("")}</div>`;
+    if (d.note) body += `<div class="d-note">${d.note}</div>`;
+  }
+  box.innerHTML = `<div class="day selected-day">
+    <div class="d-date">${md}${d.isToday ? '<span class="d-today-tag">今天</span>' : ""}<small>${d.weekday}</small></div>
+    <div class="d-body">${body}</div>
+    <div class="d-actions">${isOwner() ? `<button class="btn-s primary" data-edit="${d.date}">改</button>` : ""}</div>
+  </div>`;
 }
 
 /* ---------- 点已约的时段：看详情 / 取消 ---------- */
@@ -803,7 +837,7 @@ function renderSheetRanges() {
         <input type="time" value="${r[0]}" data-i="${i}" data-k="0">
         <span class="dash">–</span>
         <input type="time" value="${r[1]}" data-i="${i}" data-k="1">
-        <button class="rm" data-rm="${i}" title="删掉">×</button>
+        <button class="rm" data-rm="${i}" title="删掉" aria-label="删除时间段"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" style="width:14px;height:14px"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>`
     )
     .join("");
@@ -919,8 +953,9 @@ function renderOrders() {
     .map(
       (o) => `<div class="order">
         <div>
-          <div class="o-main"><b>${o.date.slice(5).replace("-", "/")} ${o.start}–${o.end}</b>　${o.name}　${o.style || "款式待定"}</div>
-          <div class="o-meta">${o.contact || "无联系方式"}${o.price ? " · ¥" + o.price : ""}${o.shape ? " · " + o.shape : ""}${o.note ? " · " + o.note : ""}</div>
+          <div class="o-main"><b>${o.date.slice(5).replace("-", "/")} ${o.start}–${o.end}</b></div>
+          <div class="o-style">${o.name} · ${o.style || "款式待定"}</div>
+          <div class="o-meta">${o.contact || ""}${o.price ? " · ¥" + o.price : ""}${o.shape ? " · " + o.shape : ""}${o.note ? " · " + o.note : ""}</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
           <span class="o-status ${o.status}">${o.statusText}${o.source === "manual" ? "·手记" : ""}</span>

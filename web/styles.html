@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -169,14 +169,15 @@
     header { padding: 40px 16px 28px; }
   }
 </style>
+<link rel="stylesheet" href="/web/ui.css">
 </head>
 <body>
 
 <header class="topbar">
   <div class="logo-area">
-    <div class="logo-mark">✦</div>
+    <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.1 2.4-5 6.7-5 11.2 0 3.9 2 7.2 5 7.2s5-3.3 5-7.2c0-4.5-1.9-8.8-5-11.2Z"/><path d="m9.6 10.4 2.4-2.5 2.4 2.5-2.4 2.5-2.4-2.5Z"/></svg></div>
     <div class="logo-text">
-      <b>美甲 · 款式</b>
+      <b>美甲预约 bot</b>
       <span>挑一款喜欢的，点开看细节</span>
     </div>
   </div>
@@ -187,6 +188,11 @@
     <a href="/web/schedule.html" data-page="schedule">档期管理</a>
   </nav>
 </header>
+
+<div class="page-head">
+  <h1>款式</h1>
+  <p>按颜色、做法和预算挑一款喜欢的，点开看细节。</p>
+</div>
 
 <div class="search-wrap">
   <input class="search" id="q" placeholder="搜款式、颜色、做法…">
@@ -264,8 +270,10 @@
 
 <div class="wrap">
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none">没找到匹配的款式<span>换个词试试</span></div>
+  <div class="empty" id="empty" style="display:none">没找到匹配的款式<span>换个条件或词试试</span><button class="btn ghost" id="emptyReset" type="button">重置筛选</button></div>
 </div>
+
+<div class="page-foot">价格以到店确认为准，档期需本人确认</div>
 
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
 
@@ -322,7 +330,7 @@ function render() {
     return `
     <div class="item" data-id="${d.id}" style="animation-delay:${i * 40}ms">
       ${idx >= 0 ? `<div class="badge">推荐 ${idx + 1}</div>` : ""}
-      <div class="thumb">${d.img ? `<img src="${d.img}" loading="lazy" alt="${d.name}">` : ""}</div>
+      <div class="thumb">${d.img ? `<img src="${d.img}" loading="lazy" alt="${d.name}" onerror="this.style.display='none'">` : ""}</div>
       <div class="meta">
         <div class="nm">${d.name}</div>
         <div class="price">${priceOf(d)}</div>
@@ -346,7 +354,7 @@ function openModal(d) {
   const t = d.tags || {};
   $("modal").innerHTML = `
     ${d.img ? `<img src="${d.img}" alt="${d.name}">` : ""}
-    <button class="close" id="mclose">×</button>
+    <button class="close" id="mclose" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" style="width:16px;height:16px"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="mbody">
       <h2>${d.name}</h2>
       <div class="mprice">${priceOf(d)}</div>
@@ -398,6 +406,7 @@ $("budget").oninput = (e) => {
   $("budgetVal").innerHTML = `${sel.budget}<small> 元</small>`;
 };
 $("applyBtn").onclick = apply;
+$("emptyReset").onclick = () => $("resetBtn").click();
 $("resetBtn").onclick = () => {
   sel.skin = ""; sel.length = ""; sel.occasion = ""; sel.keywords = []; sel.extend = "any"; sel.budget = 80;
   ["skin","length","occasion","extend"].forEach((id) => [...$(id).children].forEach((c, i) => c.classList.toggle("on", i === 0)));

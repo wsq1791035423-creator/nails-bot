@@ -180,13 +180,14 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
+<link rel="stylesheet" href="/web/ui.css">
 </head>
 <body>
 <header class="topbar">
   <div class="logo-area">
-    <div class="logo-mark">✦</div>
+    <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.1 2.4-5 6.7-5 11.2 0 3.9 2 7.2 5 7.2s5-3.3 5-7.2c0-4.5-1.9-8.8-5-11.2Z"/><path d="m9.6 10.4 2.4-2.5 2.4 2.5-2.4 2.5-2.4-2.5Z"/></svg></div>
     <div class="logo-text">
-      <b>美甲报价器</b>
+      <b>美甲预约 bot</b>
       <span>选项目 → 拖手指数 → 实时出价</span>
     </div>
   </div>
@@ -197,6 +198,11 @@
     <a href="/web/schedule.html" data-page="schedule">档期管理</a>
   </nav>
 </header>
+
+<div class="page-head">
+  <h1>报价器</h1>
+  <p>选项目、拖手指数，价格会按原有规则实时计算。</p>
+</div>
 
 <div class="wrap">
   <main>
@@ -245,8 +251,13 @@
       <button class="btn" id="copyBtn">复制报价文案</button>
       <button class="btn ghost" id="resetBtn">重置</button>
       <div class="foot">
-        原型 demo：这里只做报价，还没有对话和款式推荐。<br>
+        价格以到店确认为准，档期需本人确认。<br>
         区间价（卡通、堆钻等）会标「需人工确认」。
+        <div class="foot-links">
+          <a href="/web/chat.html">AI 对话</a>
+          <a href="/web/styles.html">查看款式</a>
+          <a href="/web/schedule.html">查询档期</a>
+        </div>
       </div>
     </section>
   </aside>
