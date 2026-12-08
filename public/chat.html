@@ -491,14 +491,17 @@ $("input").oninput = () => {
 
 /* 首屏上滑提示 */
 function revealActions() {
-  if ($("welcome").classList.contains("hide")) return;
-  $("welcome").classList.add("show-actions");
+  const welcome = $("welcome");
+  if (welcome.classList.contains("hide") || welcome.classList.contains("show-actions")) return;
+  welcome.classList.add("show-actions");
   $("inputbar").classList.remove("welcome-hidden");
+  // 轻滑后自动把卡片带到可见区域，不停在半截
+  requestAnimationFrame(() => {
+    document.querySelector(".actions")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 function scrollToActions() {
   revealActions();
-  $("inputbar").classList.remove("welcome-hidden");
-  document.querySelector(".actions")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 $("scrollCue").onclick = scrollToActions;
 $("scrollCue").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToActions(); } };
