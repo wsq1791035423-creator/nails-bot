@@ -75,7 +75,24 @@
   }
   .welcome.hide { display: none; }
   .welcome-inner { width: 100%; max-width: 540px; }
-  .hello { text-align: center; margin-bottom: 48px; }
+  .hello {
+    text-align: center; margin-bottom: 0;
+    min-height: calc(100svh - 285px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .scroll-cue {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    margin: 0 auto 30px; color: var(--muted); font-size: 11px; font-weight: 400;
+    letter-spacing: .06em; cursor: pointer; user-select: none;
+  }
+  .scroll-cue svg { width: 18px; height: 18px; color: var(--purple); animation: floatUp 1.8s ease-in-out infinite; }
+  .scroll-sub { font-size: 10.5px; color: #9a929c; letter-spacing: .03em; }
+  @keyframes floatUp { 0%,100% { transform: translateY(2px); opacity: .55; } 50% { transform: translateY(-2px); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } }
+  @media (max-width: 620px) {
+    .welcome { padding-top: 42px; }
+    .hello { min-height: calc(100svh - 250px); }
+  }
   .hello-avatar {
     width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 24px;
     background: rgba(255,255,255,.52);
@@ -254,6 +271,11 @@
       <p class="hello-hi">欢迎～款式估价｜档期查询｜AI 咨询都可以在这里找到</p>
       <p class="hello-limit">每天最多聊 6 轮，想好多问哪句哦</p>
       <p class="hello-slow">第一次回复会慢几秒，发图识别也要十几秒，别急</p>
+    </div>
+    <div class="scroll-cue" id="scrollCue" role="button" tabindex="0" aria-label="上滑查看功能入口">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></svg>
+      <span>上滑，选择你想做的</span>
+      <span class="scroll-sub">发图看价 · 价格表 · 档期查看</span>
     </div>
     <div class="actions">
       <button class="action" data-img="1">
@@ -463,6 +485,13 @@ $("input").oninput = () => {
   $("input").style.height = "auto";
   $("input").style.height = Math.min($("input").scrollHeight, 100) + "px";
 };
+
+/* 首屏上滑提示 */
+function scrollToActions() {
+  document.querySelector(".actions")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("scrollCue").onclick = scrollToActions;
+$("scrollCue").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToActions(); } };
 
 /* 快捷卡片 */
 document.querySelectorAll(".action").forEach((b) => {
