@@ -118,7 +118,8 @@ input::placeholder, textarea::placeholder { color: #A39AA6; }
 .welcome { padding: 42px 16px 36px; }
 .welcome-inner { max-width: 520px; }
 .hello {
-  min-height: 0; margin-bottom: 30px; display: block;
+  min-height: 210px; margin-bottom: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .hello-avatar {
   width: 52px; height: 52px; margin: 0 auto 20px; border-radius: 50%;
@@ -134,8 +135,11 @@ input::placeholder, textarea::placeholder { color: #A39AA6; }
   border: 1px solid #E9DED6; border-radius: 999px;
   background: #F8F1E9; color: var(--muted); font-size: 11px;
 }
-.hello-slow { margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 2; }
-.hello-note { color: #948B96; font-size: 11px; line-height: 1.9; }
+.hello-slow {
+  margin: 20px auto 0; max-width: 340px; text-align: center;
+  color: var(--muted); font-size: 11px; line-height: 2;
+}
+.hello-note { margin-top: 14px; color: #948B96; font-size: 11px; line-height: 1.9; }
 .scroll-cue {
   margin: 0 auto 24px; gap: 7px; color: var(--muted);
   font-size: 11px; letter-spacing: .02em;
