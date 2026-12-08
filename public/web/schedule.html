@@ -300,7 +300,7 @@
   </div>
 
   <div class="card">
-    <h2>预约记录</h2>
+    <h2>预约记录 <button class="btn-s orders-toggle" id="ordersToggle" type="button" aria-expanded="false">展开</button></h2>
     <p class="hint" id="ordersHint">客人自己约的、你私下接的，都记在这里。记了之后那段时间就不会再被约。</p>
     <button class="btn-s primary btn-lg" id="addOrder" style="margin-bottom:14px">＋ 手动记一笔预约</button>
     <div id="orders"></div>
@@ -945,6 +945,9 @@ $("orderSave").onclick = async () => {
 /* ---------- 订单 ---------- */
 function renderOrders() {
   const list = [...DATA.orders].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const open = $("orders").classList.contains("open");
+  $("ordersToggle").textContent = open ? "收起" : `展开（${list.length}）`;
+  $("ordersToggle").setAttribute("aria-expanded", String(open));
   if (!list.length) {
     $("orders").innerHTML = `<div class="empty-tip">还没有预约</div>`;
     return;
@@ -1035,6 +1038,11 @@ $("ownerOut").onclick = async () => {
   applyMode();
   toast("已退出，回到查看模式");
   await load();
+};
+
+$("ordersToggle").onclick = () => {
+  $("orders").classList.toggle("open");
+  renderOrders();
 };
 
 (async function init() {

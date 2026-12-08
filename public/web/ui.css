@@ -368,6 +368,9 @@ h1 { font-family: var(--sans); font-size: 24px; font-weight: 600; color: var(--i
 .blk.taken { background: var(--purple-light); color: var(--purple-deep); border-color: #DED0E8; }
 .d-off { background: #F3EFF2; color: var(--muted); border-radius: 999px; }
 .order { border-radius: 16px; }
+.orders-toggle { margin-left: auto; font-size: 11px; padding: 4px 10px; }
+#orders { display: none; }
+#orders.open { display: block; }
 .sheet-inner { border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(88,68,103,.10); }
 .sheet h3 { font-weight: 600; }
 
