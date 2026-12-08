@@ -351,7 +351,7 @@
     <button class="more-toggle" id="qMoreToggle">＋ 微信、备注</button>
     <div class="q-more" id="qMore">
       <div class="q-row"><input type="text" id="qContact" placeholder="微信 / 手机"></div>
-      <div class="q-row"><input type="text" id="qLocation" placeholder="地点 / 详细地址"></div>
+      <div class="q-row"><select id="qLocation"><option value="西区宿舍上门">西区宿舍上门</option><option value="燕园食堂">燕园食堂</option></select></div>
       <div class="q-row"><input type="text" id="qNote" placeholder="备注：过敏、特殊要求…"></div>
     </div>
 
@@ -408,7 +408,7 @@
     </div>
     <div class="form-row">
       <label>地点</label>
-      <input type="text" id="oLocation" placeholder="上门地址或约定地点">
+      <select id="oLocation"><option value="西区宿舍上门">西区宿舍上门</option><option value="燕园食堂">燕园食堂</option></select>
     </div>
     <div class="form-row">
       <label>做什么款</label>
@@ -456,7 +456,8 @@
     <div class="form-row"><label>做多久</label><select id="rHours"><option value="2">2 小时</option><option value="2.5" selected>2.5 小时</option><option value="3">3 小时</option><option value="3.5">3.5 小时</option><option value="4">4 小时</option></select></div>
     <div class="form-row"><label>怎么称呼</label><input type="text" id="rName" placeholder="比如 小鹿"></div>
     <div class="form-row"><label>微信/手机</label><input type="text" id="rContact" placeholder="方便店主联系你"></div>
-    <div class="form-row"><label>地点</label><input type="text" id="rLocation" placeholder="上门服务的话，填详细地址"></div>
+    <div class="form-row"><label>地点</label><select id="rLocation"><option value="西区宿舍上门">西区宿舍上门</option><option value="燕园食堂">燕园食堂</option></select></div>
+    <div class="field-note">具体位置微信最后联系确认</div>
     <div class="form-row"><label>做什么款</label><input type="text" id="rStyle" placeholder="比如 裸色猫眼"></div>
     <div class="q-imgrow">
       <button class="imgbtn" id="rImgBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px;margin-right:5px"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>上传款式图</button>
