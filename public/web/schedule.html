@@ -289,6 +289,7 @@
     <span id="modeText">查看模式</span>
     <button id="ownerBtn">店主登录</button>
     <button id="ownerOut" style="display:none">退出店主</button>
+    <button id="requestBtn">提交预约申请</button>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -297,6 +298,12 @@
     <h2>接下来三周</h2>
     <p class="hint" id="daysHint">紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。</p>
     <div id="days"><div class="loading-tip">正在加载档期…</div></div>
+  </div>
+
+  <div class="card" id="requestsCard" style="display:none">
+    <h2>待确认申请</h2>
+    <p class="hint">客人提交申请时不会占用档期，你确认后才正式占时间。</p>
+    <div id="requests"></div>
   </div>
 
   <div class="card">
@@ -434,6 +441,22 @@
   </div>
 </div>
 
+<!-- 客人预约申请 -->
+<div class="sheet" id="requestSheet">
+  <div class="sheet-inner">
+    <h3>提交预约申请</h3>
+    <div class="sd">提交后不会直接占档，店主确认后才算约上。</div>
+    <div class="form-row"><label>日期</label><input type="date" id="rDate"></div>
+    <div class="form-row"><label>开始时间</label><input type="time" id="rStart" value="18:00"></div>
+    <div class="form-row"><label>做多久</label><select id="rHours"><option value="2">2 小时</option><option value="2.5" selected>2.5 小时</option><option value="3">3 小时</option><option value="3.5">3.5 小时</option><option value="4">4 小时</option></select></div>
+    <div class="form-row"><label>怎么称呼</label><input type="text" id="rName" placeholder="比如 小鹿"></div>
+    <div class="form-row"><label>微信/手机</label><input type="text" id="rContact" placeholder="方便店主联系你"></div>
+    <div class="form-row"><label>做什么款</label><input type="text" id="rStyle" placeholder="比如 裸色猫眼"></div>
+    <div class="form-row"><label>备注</label><input type="text" id="rNote" placeholder="过敏、特殊要求…可不填"></div>
+    <div class="sheet-foot"><button id="requestCancel">取消</button><button class="save" id="requestSave">提交申请</button></div>
+  </div>
+</div>
+
 <!-- 店主登录 -->
 <div class="sheet" id="ownerSheet">
   <div class="sheet-inner">
@@ -477,7 +500,9 @@ function applyMode() {
   $("ownerBtn").textContent = OWNER ? "已登录" : "店主登录";
   $("ownerBtn").style.display = OWNER ? "none" : "";
   $("ownerOut").style.display = OWNER ? "" : "none";
+  $("requestBtn").style.display = OWNER ? "none" : "";
   $("addOrder").style.display = OWNER ? "" : "none";
+  if (!OWNER) $("requestsCard").style.display = "none";
   $("daysHint").innerHTML = OWNER
     ? '紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。'
     : "紫色是已约，绿色是还空着。想约请联系店主本人确认。";
@@ -537,6 +562,7 @@ async function load() {
   renderStats();
   renderDays();
   renderOrders();
+  renderRequests();
 }
 
 /* ---------- 款式图：预约的款式名能对上图库就带图 ---------- */
@@ -950,9 +976,47 @@ $("orderSave").onclick = async () => {
   await load();
 };
 
+/* ---------- 待确认申请（仅店主可见） ---------- */
+function renderRequests() {
+  const card = $("requestsCard");
+  if (!OWNER) { card.style.display = "none"; return; }
+  const list = DATA.orders.filter((o) => o.status === "request").sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  card.style.display = list.length ? "" : "none";
+  $("requests").innerHTML = list.map((o) => `
+    <div class="order">
+      <div>
+        <div class="o-main"><b>${o.date.slice(5).replace("-", "/")} ${o.start}–${o.end}</b></div>
+        <div class="o-style">${o.name} · ${o.style || "款式待定"}</div>
+        <div class="o-meta">${o.contact || ""}${o.note ? " · " + o.note : ""}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-s primary" data-approve="${o.id}">确认预约</button>
+        <button class="btn-s" data-reject="${o.id}">婉拒</button>
+      </div>
+    </div>`).join("");
+
+  $("requests").onclick = async (e) => {
+    const a = e.target.closest("[data-approve]");
+    const rj = e.target.closest("[data-reject]");
+    if (!a && !rj) return;
+    const btn = a || rj;
+    const id = a ? a.dataset.approve : rj.dataset.reject;
+    const action = a ? "approve" : "reject";
+    btn.disabled = true;
+    const r = await fetch(window.API_BASE + `/api/requests/${action}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, adminKey: adminKey() }),
+    }).then((x) => x.json());
+    if (r.error) { btn.disabled = false; toast(r.error); return; }
+    toast(r.summary);
+    await load();
+  };
+}
+
 /* ---------- 订单 ---------- */
 function renderOrders() {
-  const list = [...DATA.orders].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const list = DATA.orders.filter((o) => !["request", "rejected"].includes(o.status)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   const open = $("orders").classList.contains("open");
   $("ordersToggle").textContent = open ? "收起" : `展开（${list.length}）`;
   $("ordersToggle").setAttribute("aria-expanded", String(open));
@@ -1051,6 +1115,57 @@ $("ownerOut").onclick = async () => {
 $("ordersToggle").onclick = () => {
   $("orders").classList.toggle("open");
   renderOrders();
+};
+
+/* ---------- 客人提交预约申请 ---------- */
+function guestId() {
+  let v = localStorage.getItem("nailVisitorId");
+  if (!v) {
+    v = "guest-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem("nailVisitorId", v);
+  }
+  return v;
+}
+
+$("requestBtn").onclick = () => {
+  const d = DATA?.days?.find((x) => x.date === selectedDate) || DATA?.days?.[0];
+  $("rDate").value = d?.date || new Date().toISOString().slice(0, 10);
+  $("requestSheet").classList.add("on");
+};
+$("requestCancel").onclick = () => $("requestSheet").classList.remove("on");
+$("requestSheet").onclick = (e) => { if (e.target === $("requestSheet")) $("requestSheet").classList.remove("on"); };
+
+$("requestSave").onclick = async () => {
+  const body = {
+    date: $("rDate").value,
+    start: $("rStart").value,
+    hours: Number($("rHours").value),
+    name: $("rName").value.trim(),
+    contact: $("rContact").value.trim(),
+    style: $("rStyle").value.trim(),
+    note: $("rNote").value.trim(),
+    visitorId: guestId(),
+  };
+  if (!body.date || !body.start) { toast("选好日期和时间"); return; }
+  if (!body.name) { toast("怎么称呼你，填一下"); return; }
+  if (!body.contact) { toast("留个微信或手机号，店主才能联系你"); return; }
+  $("requestSave").disabled = true;
+  try {
+    const r = await fetch(window.API_BASE + "/api/requests/create", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }).then((x) => x.json());
+    if (r.error) { toast(r.error); return; }
+    $("requestSheet").classList.remove("on");
+    toast("申请已提交，店主确认后才算约上");
+    $("rName").value = ""; $("rContact").value = ""; $("rStyle").value = ""; $("rNote").value = "";
+    await load();
+  } catch (e) {
+    toast("提交失败：" + e.message);
+  } finally {
+    $("requestSave").disabled = false;
+  }
 };
 
 (async function init() {

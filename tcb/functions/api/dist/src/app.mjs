@@ -4,11 +4,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chat, setStylePrices } from "./llm.mjs";
 import { parseQuickOrder } from "./quick-order.mjs";
-import { hitChat } from "./ratelimit.mjs";
+import { hitChat, hitRequest } from "./ratelimit.mjs";
 import { isAdminKey } from "./auth.mjs";
 import { notifyNewOrder } from "./notify.mjs";
+import { sendAppointmentReminders } from "./reminders.mjs";
 import { readStylePrices, writeStylePrices, setStylePrice } from "./store.mjs";
-import { readSchedule, saveDay, saveWeekly, saveRules, cancelOrder, createOrder, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
+import { readSchedule, saveDay, saveWeekly, saveRules, cancelOrder, createOrder, requestOrder, approveRequest, rejectRequest, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -187,7 +188,11 @@ export async function handle(req, res) {
   if (req.method === "GET" && urlPath === "/api/schedule") {
     try {
       const cfg = await readSchedule();
-      json(res, { ...cfg, orders: (cfg.orders || []).map(publicOrder), days: await upcomingDays(21) });
+      json(res, {
+        ...cfg,
+        orders: (cfg.orders || []).filter((o) => ["pending", "confirmed", "rescheduled"].includes(o.status)).map(publicOrder),
+        days: await upcomingDays(21),
+      });
     } catch (e) {
       json(res, { error: String(e.message || e) }, 500);
     }
@@ -259,6 +264,62 @@ export async function handle(req, res) {
       }
       return;
     }
+  }
+
+  // 前一天预约提醒：由 GitHub Actions 定时调用
+  // 不返回订单详情；同一预约同一时间只提醒一次，重复调用不会刷屏
+  if (req.method === "POST" && urlPath === "/api/reminders/run") {
+    try {
+      await sendAppointmentReminders();
+      json(res, { ok: true });
+    } catch (e) {
+      json(res, { error: String(e.message || e) }, 500);
+    }
+    return;
+  }
+
+  // 客人提交预约申请：不占档期，等待店主确认
+  if (req.method === "POST" && urlPath === "/api/requests/create") {
+    try {
+      const body = await readBody(req);
+      const visitorId = String(body.visitorId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+      const identity = visitorId ? "v:" + visitorId : (req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+      const rl = await hitRequest(identity);
+      if (!rl.allowed) {
+        json(res, { error: "今天提交的申请有点多，请直接联系店主确认" }, 429);
+        return;
+      }
+      const result = await requestOrder(body);
+      if (result?.ok && !result.already) {
+        notifyNewOrder({ ...body, status: "request" }).catch((e) => console.warn("微信申请通知失败:", e.message));
+      }
+      json(res, result);
+    } catch (e) {
+      json(res, { error: String(e.message || e) }, 400);
+    }
+    return;
+  }
+
+  if (req.method === "POST" && urlPath === "/api/requests/approve") {
+    try {
+      const body = await readBody(req);
+      if (adminDenied(res, body)) return;
+      json(res, await approveRequest(body.id));
+    } catch (e) {
+      json(res, { error: String(e.message || e) }, 400);
+    }
+    return;
+  }
+
+  if (req.method === "POST" && urlPath === "/api/requests/reject") {
+    try {
+      const body = await readBody(req);
+      if (adminDenied(res, body)) return;
+      json(res, await rejectRequest(body.id));
+    } catch (e) {
+      json(res, { error: String(e.message || e) }, 400);
+    }
+    return;
   }
 
   if (req.method === "POST" && urlPath === "/api/orders/cancel") {

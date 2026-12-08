@@ -47,11 +47,14 @@ export async function readSchedule() {
       shape: o.shape,
       note: o.note,
       status: o.status,
+      source: o.source,
       statusText: {
         pending: "待确认",
+        request: "待店主确认",
         confirmed: "已确认",
         rescheduled: "改约",
         cancelled: "已取消",
+        rejected: "已婉拒",
         done: "已完成",
       }[o.status] || o.status,
     })),
@@ -240,7 +243,7 @@ function nextOrderId(d) {
 }
 
 /** 店主手动补录一单（客人是微信/当面约的） */
-export async function createOrder({ date, start, hours, name, contact, style, price, note, img }) {
+async function saveOrder({ date, start, hours, name, contact, style, price, note, img }, asRequest = false) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return { error: "日期格式不对" };
   if (!/^\d{2}:\d{2}$/.test(start || "")) return { error: "时间格式不对，要 14:30 这种" };
   if (!name || !String(name).trim()) return { error: "客人的称呼填一下吧" };
@@ -258,10 +261,13 @@ export async function createOrder({ date, start, hours, name, contact, style, pr
   const clash = (d.orders || []).find(
     (o) => o.date === date && ACTIVE.has(o.status) && toMin(start) < toMin(o.end) && toMin(o.start) < endMin
   );
-  if (clash) {
+  if (clash && !asRequest) {
     return {
       error: `${date} ${clash.start}–${clash.end} 已经排了${clash.name}（${clash.style || "款式待定"}），时间重叠了`,
     };
+  }
+  if (clash && asRequest) {
+    warnings.push(`申请的时段和 ${clash.name} 的正式预约有重叠，确认前需要调整`);
   }
 
   // 当天没排班时提醒，但不拦着
@@ -290,8 +296,8 @@ export async function createOrder({ date, start, hours, name, contact, style, pr
     hours: dur,
     note: (note || "").trim(),
     img: typeof img === "string" && img.startsWith("data:image/") ? img : "",
-    status: "confirmed", // 店主自己录的，默认已确认
-    source: "manual",
+    status: asRequest ? "request" : "confirmed", // 客人申请不占档，店主确认后才占
+    source: asRequest ? "guest" : "manual",
     createdAt: new Date().toISOString(),
   };
   d.orders.push(entry);
@@ -300,7 +306,52 @@ export async function createOrder({ date, start, hours, name, contact, style, pr
   return {
     ok: true,
     orderId: entry.id,
-    summary: `已记录：${date} ${start}–${end}，${entry.name}，${entry.style || "款式待定"}`,
+    summary: asRequest
+      ? `申请已提交：${date} ${start}–${end}，${entry.name}，${entry.style || "款式待定"}，等店主确认`
+      : `已记录：${date} ${start}–${end}，${entry.name}，${entry.style || "款式待定"}`,
     warning: warnings.length ? warnings.join("；") : null,
   };
+}
+
+/** 店主手动补录：直接成为正式预约 */
+export async function createOrder(input) {
+  return saveOrder(input, false);
+}
+
+/** 客人提交预约申请：不占档期 */
+export async function requestOrder(input) {
+  const d = await load();
+  const dup = (d.orders || []).find((o) =>
+    o.status === "request" && o.date === input.date && o.start === input.start &&
+    o.name === String(input.name || "").trim() && o.contact === String(input.contact || "").trim()
+  );
+  if (dup) return { ok: true, already: true, orderId: dup.id, summary: "这条申请已经提交过了，等店主确认" };
+  return saveOrder(input, true);
+}
+
+/** 店主确认申请：确认时才检查撞单并占档 */
+export async function approveRequest(id) {
+  const d = await load();
+  const o = (d.orders || []).find((x) => x.id === id);
+  if (!o || o.status !== "request") return { error: "没找到这条待确认申请" };
+  const clash = (d.orders || []).find((x) =>
+    x.id !== id && x.date === o.date && ACTIVE.has(x.status) &&
+    toMin(o.start) < toMin(x.end) && toMin(x.start) < toMin(o.end)
+  );
+  if (clash) return { error: `这个时段已经和 ${clash.name} 的正式预约重叠，请先改时间` };
+  o.status = "confirmed";
+  o.confirmedAt = new Date().toISOString();
+  await save(d);
+  return { ok: true, summary: `已确认 ${o.date} ${o.start}–${o.end} ${o.name}` };
+}
+
+/** 店主婉拒申请 */
+export async function rejectRequest(id) {
+  const d = await load();
+  const o = (d.orders || []).find((x) => x.id === id);
+  if (!o || o.status !== "request") return { error: "没找到这条待确认申请" };
+  o.status = "rejected";
+  o.rejectedAt = new Date().toISOString();
+  await save(d);
+  return { ok: true, summary: "已婉拒这条申请" };
 }

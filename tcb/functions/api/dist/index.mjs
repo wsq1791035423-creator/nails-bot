@@ -1,6 +1,7 @@
 // CloudBase 云函数入口：把 HTTP 触发器的 event 适配成 app.mjs 的 req/res
 // 这个文件会被构建脚本复制到部署包里，包里同级有 src/ knowledge/ data/
 import handle from "./src/app.mjs";
+import { sendAppointmentReminders } from "./src/reminders.mjs";
 
 function toReq(event) {
   const headers = {};
@@ -56,6 +57,10 @@ function toRes() {
 }
 
 export async function main(event, context) {
+  // 定时触发器直接跑预约提醒，不走 HTTP 路由
+  if (event?.triggerName || event?.TriggerName || event?.Type === "Timer" || event?.type === "Timer") {
+    return await sendAppointmentReminders();
+  }
   const req = toReq(event);
   const res = toRes();
   try {

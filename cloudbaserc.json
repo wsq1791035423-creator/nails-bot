@@ -13,6 +13,15 @@
       "handler": "index.main",
       "runtime": "Nodejs24.11",
       "timeout": 30
+    },
+    {
+      "name": "reminder",
+      "memorySize": 1024,
+      "installDependency": false,
+      "envVariables": {},
+      "handler": "index.main",
+      "runtime": "Nodejs24.11",
+      "timeout": 30
     }
   ],
   "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",

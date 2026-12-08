@@ -55,6 +55,21 @@ export async function hitChat(ip) {
   return { used, limit: DAILY_LIMIT, allowed: used <= DAILY_LIMIT };
 }
 
+/** 预约申请限流：每个访客每天最多提交 3 次 */
+export async function hitRequest(ip) {
+  const safeIp = String(ip || "unknown").replace(/[^0-9a-zA-Z.:_-]/g, "").slice(0, 64);
+  const key = `rl:request:${todayCN()}:${safeIp}`;
+  const limit = 3;
+  if (useKV) {
+    const used = await kvCmd(`incr/${encodeURIComponent(key)}`);
+    if (used === 1) await kvCmd(`expire/${encodeURIComponent(key)}/${secondsToTomorrow()}`);
+    return { used, limit, allowed: used <= limit };
+  }
+  const used = (mem.get(key) || 0) + 1;
+  mem.set(key, used);
+  return { used, limit, allowed: used <= limit };
+}
+
 /** 只查不计数（前端展示剩余次数用） */
 export async function peekChat(ip) {
   const safeIp = String(ip || "unknown").replace(/[^0-9a-zA-Z.:_-]/g, "").slice(0, 64);

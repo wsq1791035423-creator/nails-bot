@@ -1,0 +1,18 @@
+name: Appointment reminder
+
+on:
+  # UTC 12:00 = 中国时间 20:00，提醒第二天的预约
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send tomorrow's appointment reminders
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://nails-d8gwb3c4fc9154678.service.tcloudbase.com/api/reminders/run" \
+            -H "content-type: application/json" \
+            --data '{}'
