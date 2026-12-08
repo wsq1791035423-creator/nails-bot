@@ -114,7 +114,10 @@ export async function handle(req, res) {
         "unknown";
 
     try {
-      const rl = await hitChat(ip);
+      // 店主登录后不限对话次数；客人仍按每日额度计数
+      const rl = isAdminKey(body.adminKey)
+        ? { allowed: true, used: 0, limit: Infinity }
+        : await hitChat(ip);
       if (!rl.allowed) {
         res.writeHead(429, { "content-type": "application/json; charset=utf-8" });
         res.end(
