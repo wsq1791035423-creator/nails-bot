@@ -6,6 +6,7 @@ import { chat, setStylePrices } from "./llm.mjs";
 import { parseQuickOrder } from "./quick-order.mjs";
 import { hitChat } from "./ratelimit.mjs";
 import { isAdminKey } from "./auth.mjs";
+import { notifyNewOrder } from "./notify.mjs";
 import { readStylePrices, writeStylePrices, setStylePrice } from "./store.mjs";
 import { readSchedule, saveDay, saveWeekly, saveRules, cancelOrder, createOrder, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
 
@@ -87,6 +88,8 @@ export async function handle(req, res) {
           json(res, { reply: "没记上：" + result.error });
         } else {
           const w = result.warnings?.length ? "\n\n提醒：" + result.warnings.join("；") : "";
+          // 通知失败不影响已经保存的预约
+          notifyNewOrder(quick.order).catch((e) => console.warn("微信通知失败:", e.message));
           json(res, {
             reply: `已记上 ✅\n\n${quick.order.name} · ${quick.order.style || "款式待定"}\n${result.summary.replace("已记录：", "")}${w}\n\n要取消的话在档期页点这条就行。`,
           });
@@ -273,7 +276,12 @@ export async function handle(req, res) {
     try {
       const body = await readBody(req);
       if (adminDenied(res, body)) return;
-      json(res, await createOrder(body));
+      const result = await createOrder(body);
+      if (result?.ok) {
+        // 通知失败不影响已经保存的预约
+        notifyNewOrder(body).catch((e) => console.warn("微信通知失败:", e.message));
+      }
+      json(res, result);
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);
     }
