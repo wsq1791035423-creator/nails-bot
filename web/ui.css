@@ -5,7 +5,6 @@
 ::view-transition-new(root) { animation: pageIn .36s cubic-bezier(.32,.72,0,1) both; }
 @keyframes pageOut { to { opacity: 0; transform: translateY(-6px); } }
 @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-h1 { view-transition-name: page-title; }
 .logo-mark { view-transition-name: brand-mark; }
 body { animation: pageIn .32s cubic-bezier(.32,.72,0,1); }
 body.page-leaving { opacity: 0; transform: translateY(-6px); transition: opacity .16s ease-in, transform .16s ease-in; }
