@@ -46,6 +46,7 @@ export async function readSchedule() {
       price: o.price,
       shape: o.shape,
       note: o.note,
+      img: o.img,
       status: o.status,
       source: o.source,
       statusText: {

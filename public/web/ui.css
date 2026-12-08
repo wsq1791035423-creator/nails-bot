@@ -375,6 +375,10 @@ h1 { font-family: var(--sans); font-size: 24px; font-weight: 600; color: var(--i
 .selected-day .d-date { white-space: nowrap; }
 .d-today-tag { display: inline-block; background: var(--purple-light); color: var(--purple-deep); border-radius: 999px; white-space: nowrap; }
 .o-style { font-size: 13px; margin-top: 3px; line-height: 1.6; }
+.request-img {
+  width: 76px; height: 76px; object-fit: cover; border-radius: 12px;
+  margin-top: 8px; border: 1px solid var(--line); display: block;
+}
 .o-meta:empty { display: none; }
 .blk { border-radius: 999px; padding: 5px 10px; }
 .blk.free { background: var(--ok-bg); color: #619A7E; border-color: #D4E8DC; }
