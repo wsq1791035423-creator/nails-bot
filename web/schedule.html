@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -51,7 +51,18 @@
 
   .wrap { max-width: 960px; margin: 0 auto; padding: 22px 20px 0; }
   h1 { font-size: 22px; font-family: var(--serif); font-weight: 400; letter-spacing: .02em; margin: 0 0 4px; }
-  .sub { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 20px; }
+  .sub { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 12px; }
+  .owner-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+    font-size: 12px; color: var(--muted);
+  }
+  .owner-row button {
+    border: 1px solid var(--line); background: #fff; color: var(--purple-deep);
+    border-radius: 8px; padding: 5px 12px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .owner-row button:hover { border-color: var(--purple-mid); }
+  .owner-badge { color: var(--ok); }
+  .owner-note { font-size: 11.5px; color: var(--muted); line-height: 1.8; }
 
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
@@ -273,18 +284,23 @@
 <div class="wrap">
   <h1>我的档期</h1>
   <div class="sub">你在这里设的时间，客人问"哪天有空"时 bot 会照这个答。</div>
+  <div class="owner-row">
+    <span id="modeText">查看模式</span>
+    <button id="ownerBtn">店主登录</button>
+    <button id="ownerOut" style="display:none">退出店主</button>
+  </div>
 
   <div class="stats" id="stats"></div>
 
   <div class="card">
     <h2>接下来三周</h2>
-    <p class="hint">紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。</p>
+    <p class="hint" id="daysHint">紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。</p>
     <div id="days"></div>
   </div>
 
   <div class="card">
     <h2>预约记录</h2>
-    <p class="hint">客人自己约的、你私下接的，都记在这里。记了之后那段时间就不会再被约。</p>
+    <p class="hint" id="ordersHint">客人自己约的、你私下接的，都记在这里。记了之后那段时间就不会再被约。</p>
     <button class="btn-s primary btn-lg" id="addOrder" style="margin-bottom:14px">＋ 手动记一笔预约</button>
     <div id="orders"></div>
   </div>
@@ -416,6 +432,22 @@
   </div>
 </div>
 
+<!-- 店主登录 -->
+<div class="sheet" id="ownerSheet">
+  <div class="sheet-inner">
+    <h3>店主登录</h3>
+    <div class="sd">输入店主密码后，才能记单、取消、改时间。客人打开只能查看。</div>
+    <div class="form-row">
+      <label>密码</label>
+      <input type="password" id="ownerKey" autocomplete="current-password" placeholder="店主密码">
+    </div>
+    <div class="sheet-foot">
+      <button id="ownerCancel">取消</button>
+      <button class="save" id="ownerSave">登录</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">已保存</div>
 
 <script>
@@ -428,6 +460,50 @@ window.API_BASE = location.hostname.includes("tcloudbaseapp.com")
 const $ = (id) => document.getElementById(id);
 let DATA = null;
 let editing = null;
+let OWNER = false;
+
+function adminKey() {
+  return localStorage.getItem("nailAdminKey") || "";
+}
+function isOwner() {
+  return OWNER;
+}
+
+function applyMode() {
+  $("modeText").textContent = OWNER ? "店主模式" : "查看模式";
+  $("modeText").classList.toggle("owner-badge", OWNER);
+  $("ownerBtn").textContent = OWNER ? "已登录" : "店主登录";
+  $("ownerBtn").style.display = OWNER ? "none" : "";
+  $("ownerOut").style.display = OWNER ? "" : "none";
+  $("addOrder").style.display = OWNER ? "" : "none";
+  $("daysHint").innerHTML = OWNER
+    ? '紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。'
+    : "紫色是已约，绿色是还空着。想约请联系店主本人确认。";
+  $("ordersHint").textContent = OWNER
+    ? "客人自己约的、你私下接的，都记在这里。记了之后那段时间就不会再被约。"
+    : "这里展示已登记的时间，只有店主可以修改。";
+  if (DATA) {
+    renderDays();
+    renderOrders();
+  }
+}
+
+async function verifyOwner() {
+  const key = adminKey();
+  if (!key) { OWNER = false; applyMode(); return; }
+  try {
+    const r = await fetch(window.API_BASE + "/api/admin/check", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ adminKey: key }),
+    }).then((x) => x.json());
+    OWNER = !!r.ok;
+    if (!OWNER) localStorage.removeItem("nailAdminKey");
+  } catch {
+    OWNER = false;
+  }
+  applyMode();
+}
 
 function toast(msg) {
   const t = $("toast");
@@ -438,7 +514,14 @@ function toast(msg) {
 }
 
 async function load() {
-  const r = await fetch(window.API_BASE + "/api/schedule").then((x) => x.json());
+  // 店主用完整接口（含联系方式/备注），客人只读公开接口
+  const r = OWNER
+    ? await fetch(window.API_BASE + "/api/schedule/admin", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ adminKey: adminKey() }),
+      }).then((x) => x.json())
+    : await fetch(window.API_BASE + "/api/schedule").then((x) => x.json());
   if (r.error) { toast("读取失败：" + r.error); return; }
   DATA = r;
   renderStats();
@@ -507,9 +590,10 @@ function renderDays() {
             (t) =>
               `<span class="blk taken" data-order="${t.id}" title="点一下看详情 / 取消">${t.start}–${t.end} <span class="who">${t.name || ""}</span></span>`
           ),
-          ...d.freeSegments.map(
-            (f) =>
-              `<span class="blk free" data-quick="${d.date}" data-from="${f[0]}" data-to="${f[1]}" title="点一下记一笔">${f[0]}–${f[1]} 空</span>`
+          ...d.freeSegments.map((f) =>
+            isOwner()
+              ? `<span class="blk free" data-quick="${d.date}" data-from="${f[0]}" data-to="${f[1]}" title="点一下记一笔">${f[0]}–${f[1]} 空</span>`
+              : `<span class="blk free" style="cursor:default">${f[0]}–${f[1]} 空</span>`
           ),
         ];
         const hint = d.tooSoon
@@ -529,18 +613,18 @@ function renderDays() {
       return `<div class="day${d.isToday ? " today" : ""}">
         <div class="d-date">${md}${d.isToday ? '<span class="d-today-tag">今天</span>' : ""}<small>${d.weekday}</small></div>
         <div class="d-body">${body}</div>
-        <div class="d-actions"><button class="btn-s primary" data-edit="${d.date}">改</button></div>
+        <div class="d-actions">${isOwner() ? `<button class="btn-s primary" data-edit="${d.date}">改</button>` : ""}</div>
       </div>`;
     })
     .join("");
 
   $("days").onclick = (e) => {
     const q = e.target.closest("[data-quick]");
-    if (q) { openQuick(q.dataset.quick, q.dataset.from, q.dataset.to); return; }
+    if (q) { if (isOwner()) openQuick(q.dataset.quick, q.dataset.from, q.dataset.to); return; }
     const o = e.target.closest("[data-order]");
     if (o) { openOrderDetail(o.dataset.order); return; }
     const b = e.target.closest("[data-edit]");
-    if (b) openSheet(b.dataset.edit);
+    if (b && isOwner()) openSheet(b.dataset.edit);
   };
 }
 
@@ -562,7 +646,7 @@ function openOrderDetail(id) {
     ${o.price ? `<div class="dline"><span>价格</span><b>¥${o.price}</b></div>` : ""}
     ${o.note ? `<div class="dline"><span>备注</span><b>${o.note}</b></div>` : ""}
     <div class="dline"><span>状态</span><b>${o.statusText}${o.source === "manual" ? "（手记）" : ""}</b></div>`;
-  $("dCancelBtn").style.display = o.status === "cancelled" ? "none" : "";
+  $("dCancelBtn").style.display = !isOwner() || o.status === "cancelled" ? "none" : "";
   $("detailSheet").classList.add("on");
 }
 
@@ -590,7 +674,7 @@ $("dCancelBtn").onclick = async () => {
   const r = await fetch(window.API_BASE + "/api/orders/cancel", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ id: detailId }),
+    body: JSON.stringify({ id: detailId, adminKey: adminKey() }),
   }).then((x) => x.json());
   btn.disabled = false;
   btn.dataset.arm = "";
@@ -605,6 +689,7 @@ $("dCancelBtn").onclick = async () => {
 
 /* ---------- 点空档直接记一笔 ---------- */
 function openQuick(date, from, to) {
+  if (!isOwner()) return;
   const d = DATA.days.find((x) => x.date === date);
   $("qDate").value = date;
   $("qStart").value = from;
@@ -682,6 +767,7 @@ $("qSave").onclick = async () => {
     style: $("qStyle").value,
     note: $("qNote").value,
     img: qImgData || undefined,
+    adminKey: adminKey(),
   };
   const r = await fetch(window.API_BASE + "/api/orders/create", {
     method: "POST",
@@ -696,6 +782,7 @@ $("qSave").onclick = async () => {
 
 /* ---------- 编辑弹层 ---------- */
 function openSheet(date) {
+  if (!isOwner()) return;
   const d = DATA.days.find((x) => x.date === date);
   editing = { date, ranges: d.closed ? [] : d.ranges.map((r) => [...r]) };
   $("sheetTitle").textContent = date + " " + d.weekday;
@@ -755,7 +842,7 @@ $("sheetSave").onclick = async () => {
   const r = await fetch(window.API_BASE + "/api/schedule/day", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ date: editing.date, closed: false, ranges: clean }),
+    body: JSON.stringify({ date: editing.date, closed: false, ranges: clean, adminKey: adminKey() }),
   }).then((x) => x.json());
   if (r.error) { toast("保存失败：" + r.error); return; }
   $("sheet").classList.remove("on");
@@ -767,7 +854,7 @@ $("sheetRest").onclick = async () => {
   const r = await fetch(window.API_BASE + "/api/schedule/day", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ date: editing.date, closed: true }),
+    body: JSON.stringify({ date: editing.date, closed: true, adminKey: adminKey() }),
   }).then((x) => x.json());
   if (r.error) { toast("保存失败：" + r.error); return; }
   $("sheet").classList.remove("on");
@@ -804,6 +891,7 @@ $("orderSave").onclick = async () => {
     style: $("oStyle").value,
     price: $("oPrice").value,
     note: $("oNote").value,
+    adminKey: adminKey(),
   };
   if (!body.name.trim()) { toast("客人的称呼填一下"); $("oName").focus(); return; }
   if (!body.date) { toast("选个日期"); return; }
@@ -863,7 +951,7 @@ function renderOrders() {
     const r = await fetch(window.API_BASE + "/api/orders/cancel", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id: b.dataset.cancel }),
+      body: JSON.stringify({ id: b.dataset.cancel, adminKey: adminKey() }),
     }).then((x) => x.json());
     if (r.error) { b.disabled = false; toast(r.error); return; }
     toast(r.summary);
@@ -871,7 +959,51 @@ function renderOrders() {
   };
 }
 
-load();
+$("ownerBtn").onclick = () => {
+  $("ownerKey").value = "";
+  $("ownerSheet").classList.add("on");
+  setTimeout(() => $("ownerKey").focus(), 180);
+};
+$("ownerCancel").onclick = () => $("ownerSheet").classList.remove("on");
+$("ownerSheet").onclick = (e) => { if (e.target === $("ownerSheet")) $("ownerSheet").classList.remove("on"); };
+$("ownerKey").onkeydown = (e) => { if (e.key === "Enter") $("ownerSave").click(); };
+
+$("ownerSave").onclick = async () => {
+  const key = $("ownerKey").value;
+  if (!key) { toast("输入店主密码"); return; }
+  $("ownerSave").disabled = true;
+  try {
+    const r = await fetch(window.API_BASE + "/api/admin/check", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ adminKey: key }),
+    }).then((x) => x.json());
+    if (!r.ok) { toast("密码不对"); return; }
+    localStorage.setItem("nailAdminKey", key);
+    OWNER = true;
+    $("ownerSheet").classList.remove("on");
+    applyMode();
+    toast("已进入店主模式");
+    await load();
+  } catch (e) {
+    toast("登录失败：" + e.message);
+  } finally {
+    $("ownerSave").disabled = false;
+  }
+};
+
+$("ownerOut").onclick = async () => {
+  localStorage.removeItem("nailAdminKey");
+  OWNER = false;
+  applyMode();
+  toast("已退出，回到查看模式");
+  await load();
+};
+
+(async function init() {
+  await verifyOwner();
+  await load();
+})();
 </script>
 </body>
 </html>

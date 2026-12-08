@@ -198,9 +198,13 @@ export const TOOLS = [
       },
     },
   },
-];
+].filter((t) => !["book_slot", "manage_order", "list_orders"].includes(t.function.name));
 
 async function runTool(name, args) {
+  // 客人只能查看档期，预约变更由店主在档期页处理
+  if (["book_slot", "manage_order", "list_orders"].includes(name)) {
+    return { error: "客人只能查看档期；新建、改约、取消由店主本人处理。" };
+  }
   if (name === "search_styles") {
     const prefs = {
       skin: args.skin,

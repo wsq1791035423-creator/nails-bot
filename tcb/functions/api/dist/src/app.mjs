@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { chat, setStylePrices } from "./llm.mjs";
 import { parseQuickOrder } from "./quick-order.mjs";
 import { hitChat } from "./ratelimit.mjs";
+import { isAdminKey } from "./auth.mjs";
 import { readStylePrices, writeStylePrices, setStylePrice } from "./store.mjs";
 import { readSchedule, saveDay, saveWeekly, saveRules, cancelOrder, createOrder, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
 
@@ -19,6 +20,19 @@ async function readBody(req) {
 function json(res, data, code = 200) {
   res.writeHead(code, { "content-type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(data));
+}
+
+// 写入接口统一校验；客人只能读，不能新建/取消/改时间
+function adminDenied(res, body) {
+  if (isAdminKey(body?.adminKey)) return false;
+  json(res, { error: "只有店主可以修改预约" }, 401);
+  return true;
+}
+
+// 客人查看用的订单：不暴露联系方式和备注
+function publicOrder(o) {
+  const { contact, note, ...rest } = o;
+  return rest;
 }
 
 const MIME = {
@@ -63,6 +77,10 @@ export async function handle(req, res) {
     const lastMsg = [...(body.messages ?? [])].reverse().find((m) => m.role === "user");
     const quick = parseQuickOrder(lastMsg?.content);
     if (quick) {
+      if (!isAdminKey(body.adminKey)) {
+        json(res, { reply: "快捷记单只有店主能用。客人想约，请联系店主本人确认。" });
+        return;
+      }
       try {
         const result = await createOrder(quick.order);
         if (result.error) {
@@ -131,11 +149,35 @@ export async function handle(req, res) {
     return;
   }
 
+  // 店主登录校验（不改任何数据）
+  if (req.method === "POST" && urlPath === "/api/admin/check") {
+    try {
+      const body = await readBody(req);
+      json(res, { ok: isAdminKey(body.adminKey) });
+    } catch {
+      json(res, { ok: false });
+    }
+    return;
+  }
+
+  // 店主完整档期：含联系方式、备注；必须密码
+  if (req.method === "POST" && urlPath === "/api/schedule/admin") {
+    try {
+      const body = await readBody(req);
+      if (adminDenied(res, body)) return;
+      const cfg = await readSchedule();
+      json(res, { ...cfg, days: await upcomingDays(21) });
+    } catch (e) {
+      json(res, { error: String(e.message || e) }, 500);
+    }
+    return;
+  }
+
   // ---- 档期管理接口 ----
   if (req.method === "GET" && urlPath === "/api/schedule") {
     try {
       const cfg = await readSchedule();
-      json(res, { ...cfg, days: await upcomingDays(21) });
+      json(res, { ...cfg, orders: (cfg.orders || []).map(publicOrder), days: await upcomingDays(21) });
     } catch (e) {
       json(res, { error: String(e.message || e) }, 500);
     }
@@ -145,6 +187,7 @@ export async function handle(req, res) {
   if (req.method === "POST" && urlPath === "/api/schedule/day") {
     try {
       const body = await readBody(req);
+      if (adminDenied(res, body)) return;
       json(res, await saveDay(body));
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);
@@ -155,6 +198,7 @@ export async function handle(req, res) {
   if (req.method === "POST" && urlPath === "/api/schedule/rules") {
     try {
       const body = await readBody(req);
+      if (adminDenied(res, body)) return;
       json(res, await saveRules(body));
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);
@@ -165,6 +209,7 @@ export async function handle(req, res) {
   if (req.method === "POST" && urlPath === "/api/schedule/weekly") {
     try {
       const body = await readBody(req);
+      if (adminDenied(res, body)) return;
       json(res, await saveWeekly(body));
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);
@@ -209,6 +254,7 @@ export async function handle(req, res) {
   if (req.method === "POST" && urlPath === "/api/orders/cancel") {
     try {
       const body = await readBody(req);
+      if (adminDenied(res, body)) return;
       json(res, await cancelOrder(body.id));
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);
@@ -219,6 +265,7 @@ export async function handle(req, res) {
   if (req.method === "POST" && urlPath === "/api/orders/create") {
     try {
       const body = await readBody(req);
+      if (adminDenied(res, body)) return;
       json(res, await createOrder(body));
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);
@@ -228,6 +275,8 @@ export async function handle(req, res) {
 
   if (req.method === "POST" && urlPath === "/api/orders/purge-cancelled") {
     try {
+      const body = await readBody(req);
+      if (adminDenied(res, body)) return;
       json(res, await purgeCancelled());
     } catch (e) {
       json(res, { error: String(e.message || e) }, 400);

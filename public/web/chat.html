@@ -418,7 +418,12 @@ async function send(text) {
     const res = await fetch(window.API_BASE + "/api/chat", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messages: history, image: img || undefined, visitorId: visitorId() }),
+      body: JSON.stringify({
+        messages: history,
+        image: img || undefined,
+        visitorId: visitorId(),
+        adminKey: localStorage.getItem("nailAdminKey") || undefined,
+      }),
     });
     const data = await res.json();
     delTyping();
