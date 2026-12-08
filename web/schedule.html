@@ -351,6 +351,7 @@
     <button class="more-toggle" id="qMoreToggle">＋ 微信、备注</button>
     <div class="q-more" id="qMore">
       <div class="q-row"><input type="text" id="qContact" placeholder="微信 / 手机"></div>
+      <div class="q-row"><input type="text" id="qLocation" placeholder="地点 / 详细地址"></div>
       <div class="q-row"><input type="text" id="qNote" placeholder="备注：过敏、特殊要求…"></div>
     </div>
 
@@ -406,6 +407,10 @@
       <input type="text" id="oContact" placeholder="方便以后找她">
     </div>
     <div class="form-row">
+      <label>地点</label>
+      <input type="text" id="oLocation" placeholder="上门地址或约定地点">
+    </div>
+    <div class="form-row">
       <label>做什么款</label>
       <input type="text" id="oStyle" placeholder="比如 深蓝本甲 + 法式">
     </div>
@@ -451,6 +456,7 @@
     <div class="form-row"><label>做多久</label><select id="rHours"><option value="2">2 小时</option><option value="2.5" selected>2.5 小时</option><option value="3">3 小时</option><option value="3.5">3.5 小时</option><option value="4">4 小时</option></select></div>
     <div class="form-row"><label>怎么称呼</label><input type="text" id="rName" placeholder="比如 小鹿"></div>
     <div class="form-row"><label>微信/手机</label><input type="text" id="rContact" placeholder="方便店主联系你"></div>
+    <div class="form-row"><label>地点</label><input type="text" id="rLocation" placeholder="上门服务的话，填详细地址"></div>
     <div class="form-row"><label>做什么款</label><input type="text" id="rStyle" placeholder="比如 裸色猫眼"></div>
     <div class="q-imgrow">
       <button class="imgbtn" id="rImgBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px;margin-right:5px"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>上传款式图</button>
@@ -715,6 +721,7 @@ function openOrderDetail(id) {
   $("dBody").innerHTML = `
     <div class="dline"><span>客人</span><b>${o.name}</b></div>
     ${o.contact ? `<div class="dline"><span>联系</span><b>${o.contact}</b></div>` : ""}
+    ${o.location ? `<div class="dline"><span>地点</span><b>${o.location}</b></div>` : ""}
     <div class="dline"><span>款式</span><b>${o.style || "待定"}</b></div>
     ${styleImg ? `<div class="dline"><span></span><img class="dstyle-img" src="${styleImg}" alt="${o.style}" loading="lazy"></div>` : ""}
     ${o.price ? `<div class="dline"><span>价格</span><b>¥${o.price}</b></div>` : ""}
@@ -838,6 +845,7 @@ $("qSave").onclick = async () => {
     hours: Number($("qHours").value),
     name,
     contact: $("qContact").value,
+    location: $("qLocation").value,
     style: $("qStyle").value,
     note: $("qNote").value,
     img: qImgData || undefined,
@@ -944,6 +952,7 @@ function openOrderSheet(prefillDate) {
   $("oHours").value = "2.5";
   $("oName").value = "";
   $("oContact").value = "";
+  $("oLocation").value = "";
   $("oStyle").value = "";
   $("oPrice").value = "";
   $("oNote").value = "";
@@ -962,6 +971,7 @@ $("orderSave").onclick = async () => {
     hours: Number($("oHours").value),
     name: $("oName").value,
     contact: $("oContact").value,
+    location: $("oLocation").value,
     style: $("oStyle").value,
     price: $("oPrice").value,
     note: $("oNote").value,
@@ -994,7 +1004,7 @@ function renderRequests() {
         <div class="o-main"><b>${o.date.slice(5).replace("-", "/")} ${o.start}–${o.end}</b></div>
         <div class="o-style">${o.name} · ${o.style || "款式待定"}</div>
         ${o.img ? `<img class="request-img" src="${o.img}" alt="款式参考图">` : ""}
-        <div class="o-meta">${o.contact || ""}${o.note ? " · " + o.note : ""}</div>
+        <div class="o-meta">${o.contact || ""}${o.location ? " · 地点：" + o.location : ""}${o.note ? " · " + o.note : ""}</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="btn-s primary" data-approve="${o.id}">确认预约</button>
@@ -1179,6 +1189,7 @@ $("requestSave").onclick = async () => {
     hours: Number($("rHours").value),
     name: $("rName").value.trim(),
     contact: $("rContact").value.trim(),
+    location: $("rLocation").value.trim(),
     style: $("rStyle").value.trim(),
     note: $("rNote").value.trim(),
     img: rImgData || undefined,
@@ -1197,7 +1208,7 @@ $("requestSave").onclick = async () => {
     if (r.error) { toast(r.error); return; }
     $("requestSheet").classList.remove("on");
     toast("申请已提交，店主确认后才算约上");
-    $("rName").value = ""; $("rContact").value = ""; $("rStyle").value = ""; $("rNote").value = "";
+    $("rName").value = ""; $("rContact").value = ""; $("rLocation").value = ""; $("rStyle").value = ""; $("rNote").value = "";
     rImgData = ""; $("rImgPrev").style.display = "none";
     await load();
   } catch (e) {

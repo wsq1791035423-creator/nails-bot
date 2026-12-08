@@ -46,6 +46,7 @@ export async function readSchedule() {
       price: o.price,
       shape: o.shape,
       note: o.note,
+      location: o.location,
       img: o.img,
       status: o.status,
       source: o.source,
@@ -244,7 +245,7 @@ function nextOrderId(d) {
 }
 
 /** 店主手动补录一单（客人是微信/当面约的） */
-async function saveOrder({ date, start, hours, name, contact, style, price, note, img }, asRequest = false) {
+async function saveOrder({ date, start, hours, name, contact, style, price, note, img, location }, asRequest = false) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return { error: "日期格式不对" };
   if (!/^\d{2}:\d{2}$/.test(start || "")) return { error: "时间格式不对，要 14:30 这种" };
   if (!name || !String(name).trim()) return { error: "客人的称呼填一下吧" };
@@ -296,6 +297,7 @@ async function saveOrder({ date, start, hours, name, contact, style, price, note
     shape: "",
     hours: dur,
     note: (note || "").trim(),
+    location: String(location || "").trim(),
     img: typeof img === "string" && img.startsWith("data:image/") ? img : "",
     status: asRequest ? "request" : "confirmed", // 客人申请不占档，店主确认后才占
     source: asRequest ? "guest" : "manual",
