@@ -502,19 +502,36 @@ $("scrollCue").onclick = scrollToActions;
 $("scrollCue").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToActions(); } };
 
 // 上滑后才弹出入口卡片；点提示也可以展开
+// 同时监听 scroll / touch / pointer，兼容微信、Safari 和手机浏览器的轻滑
 $("welcome").addEventListener("scroll", () => {
-  if ($("welcome").scrollTop > 24) revealActions();
+  if ($("welcome").scrollTop > 4) revealActions();
 }, { passive: true });
-let touchStartY = 0;
+
+let gestureStartY = 0;
+function gestureStart(y) { gestureStartY = y || 0; }
+function gestureMove(y) {
+  if (gestureStartY && gestureStartY - y > 6) revealActions();
+}
 $("welcome").addEventListener("touchstart", (e) => {
-  touchStartY = e.touches[0]?.clientY || 0;
+  gestureStart(e.touches[0]?.clientY);
 }, { passive: true });
 $("welcome").addEventListener("touchmove", (e) => {
-  const y = e.touches[0]?.clientY || 0;
-  if (touchStartY && touchStartY - y > 24) revealActions();
+  gestureMove(e.touches[0]?.clientY || 0);
+}, { passive: true });
+$("welcome").addEventListener("touchend", (e) => {
+  gestureMove(e.changedTouches[0]?.clientY || 0);
+}, { passive: true });
+$("welcome").addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch") gestureStart(e.clientY);
+}, { passive: true });
+$("welcome").addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") gestureMove(e.clientY);
+}, { passive: true });
+$("welcome").addEventListener("pointerup", (e) => {
+  if (e.pointerType === "touch") gestureMove(e.clientY);
 }, { passive: true });
 $("welcome").addEventListener("wheel", (e) => {
-  if (e.deltaY > 10) revealActions();
+  if (e.deltaY > 0) revealActions();
 }, { passive: true });
 
 // 首屏不显示输入框，避免挡住上滑提示；上滑或进入对话后再显示

@@ -115,7 +115,11 @@ input::placeholder, textarea::placeholder { color: #A39AA6; }
 }
 
 /* 首页 + 对话 */
-.welcome { padding: 42px 16px 36px; }
+.welcome {
+  padding: 42px 16px 36px;
+  touch-action: pan-y; overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
 .welcome-inner { max-width: 520px; }
 .hello {
   min-height: 380px; margin-bottom: 24px;
