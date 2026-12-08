@@ -246,7 +246,7 @@
   }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
-<link rel="stylesheet" href="/web/ui.css?v=20261208-4">
+<link rel="stylesheet" href="/web/ui.css?v=20261208-5">
 </head>
 <body>
 
@@ -541,11 +541,22 @@ $("welcome").addEventListener("scroll", syncInputbar, { passive: true });
 window.addEventListener("resize", syncInputbar);
 syncInputbar();
 
+function navigateTo(url) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const supportsViewTransition = "startViewTransition" in document && CSS.supports("view-transition-name: root");
+  if (reduce || supportsViewTransition) {
+    location.href = url;
+    return;
+  }
+  document.body.classList.add("page-leaving");
+  setTimeout(() => { location.href = url; }, 160);
+}
+
 /* 快捷卡片 */
 document.querySelectorAll(".action").forEach((b) => {
   b.onclick = () => {
     if (b.dataset.link) {
-      location.href = b.dataset.link;
+      navigateTo(b.dataset.link);
       return;
     }
     if (b.dataset.img) {
