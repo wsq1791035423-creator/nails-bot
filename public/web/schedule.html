@@ -296,7 +296,7 @@
   <div class="card">
     <h2>接下来三周</h2>
     <p class="hint" id="daysHint">紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。</p>
-    <div id="days"></div>
+    <div id="days"><div class="loading-tip">正在加载档期…</div></div>
   </div>
 
   <div class="card">
@@ -524,6 +524,14 @@ async function load() {
         body: JSON.stringify({ adminKey: adminKey() }),
       }).then((x) => x.json())
     : await fetch(window.API_BASE + "/api/schedule").then((x) => x.json());
+  if (r.error && OWNER) {
+    // 本地密码失效时直接退回公开只读接口，不再额外走一次校验
+    localStorage.removeItem("nailAdminKey");
+    OWNER = false;
+    applyMode();
+    await load();
+    return;
+  }
   if (r.error) { toast("读取失败：" + r.error); return; }
   DATA = r;
   renderStats();
@@ -1046,7 +1054,9 @@ $("ordersToggle").onclick = () => {
 };
 
 (async function init() {
-  await verifyOwner();
+  // 有密码就直接请求店主档期；接口同时完成鉴权，少一次串行请求
+  OWNER = !!adminKey();
+  applyMode();
   await load();
 })();
 </script>

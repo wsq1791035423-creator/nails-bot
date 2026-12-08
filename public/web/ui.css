@@ -339,6 +339,7 @@ h1 { font-family: var(--sans); font-size: 24px; font-weight: 600; color: var(--i
 .stat { border-radius: 16px; box-shadow: 0 5px 18px rgba(142,115,184,.05); }
 .stat .n { color: var(--purple-deep); font-weight: 600; }
 .stat .n.green { color: var(--ok); }
+.loading-tip { padding: 24px 0; text-align: center; color: var(--muted); font-size: 12px; }
 .calendar-grid {
   display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 7px;
 }
