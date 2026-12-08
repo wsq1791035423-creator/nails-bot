@@ -407,6 +407,62 @@ h1 { font-family: var(--sans); font-size: 24px; font-weight: 600; color: var(--i
   .style-row { grid-template-columns: minmax(0,1fr) 76px 62px; gap: 6px; }
   .cal-cell { min-height: 64px; }
 }
+/* 参考 app-animation：连续过渡、GPU 友好的 transform/opacity、快速启动缓慢收尾 */
+.welcome.show-actions .action {
+  transition: all .42s cubic-bezier(.32,.72,0,1);
+}
+.welcome.show-actions .action:nth-child(1) { transition-delay: 0s; }
+.welcome.show-actions .action:nth-child(2) { transition-delay: .04s; }
+.welcome.show-actions .action:nth-child(3) { transition-delay: .08s; }
+
+.topbar nav a::after, .topnav a::after {
+  content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px;
+  border-radius: 2px; background: var(--purple);
+  transform: scaleX(0); transform-origin: center;
+  transition: transform .36s cubic-bezier(.32,.72,0,1);
+}
+.topbar nav a.on::after, .topnav a.on::after { transform: scaleX(1); }
+.topbar nav a.on, .topnav a.on { border-bottom-color: transparent; }
+
+.msg { animation: msgIn .28s cubic-bezier(.32,.72,0,1) both; }
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.item { animation: fadeUp .42s cubic-bezier(.32,.72,0,1) forwards; }
+
+.overlay {
+  display: flex; opacity: 0; pointer-events: none; visibility: hidden;
+  transition: opacity .18s ease-out;
+}
+.overlay.on { opacity: 1; pointer-events: auto; visibility: visible; }
+.overlay .modal {
+  transform: translateY(14px) scale(.985);
+  transition: transform .42s cubic-bezier(.32,.72,0,1);
+}
+.overlay.on .modal { transform: translateY(0) scale(1); }
+
+.sheet {
+  display: flex; opacity: 0; pointer-events: none; visibility: hidden;
+  transition: opacity .2s ease-out;
+}
+.sheet.on { opacity: 1; pointer-events: auto; visibility: visible; }
+.sheet .sheet-inner {
+  transform: translateY(24px);
+  transition: transform .42s cubic-bezier(.32,.72,0,1);
+}
+.sheet.on .sheet-inner { transform: translateY(0); }
+
+#dayDetail { animation: dayIn .28s cubic-bezier(.32,.72,0,1) both; }
+@keyframes dayIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.base, .guest-btn, .chip, .chip-big {
+  transition: background .22s ease, color .22s ease, border-color .22s ease, transform .22s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .welcome.show-actions .action { transition: none !important; transform: none; }
   *, *::before, *::after {
