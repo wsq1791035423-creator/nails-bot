@@ -190,7 +190,7 @@ export async function handle(req, res) {
       const cfg = await readSchedule();
       json(res, {
         ...cfg,
-        orders: (cfg.orders || []).filter((o) => ["pending", "confirmed", "rescheduled"].includes(o.status)).map(publicOrder),
+        orders: (cfg.orders || []).filter((o) => ["request", "pending", "confirmed", "rescheduled"].includes(o.status)).map(publicOrder),
         days: await upcomingDays(21),
       });
     } catch (e) {

@@ -284,7 +284,7 @@
 
 <div class="wrap">
   <h1>我的档期</h1>
-  <div class="sub">你在这里设的时间，客人问"哪天有空"时 bot 会照这个答。</div>
+  <div class="sub" id="pageSub">你在这里设的时间，客人问"哪天有空"时 bot 会照这个答。</div>
   <div class="owner-row">
     <span id="modeText">查看模式</span>
     <button id="ownerBtn">店主登录</button>
@@ -302,7 +302,7 @@
 
   <div class="card" id="requestsCard" style="display:none">
     <h2>待确认申请</h2>
-    <p class="hint">客人提交申请时不会占用档期，你确认后才正式占时间。</p>
+    <p class="hint">申请提交后会先占住时段，你确认后正式生效；婉拒会释放时间。</p>
     <div id="requests"></div>
   </div>
 
@@ -450,14 +450,14 @@
 <div class="sheet" id="requestSheet">
   <div class="sheet-inner">
     <h3>提交预约申请</h3>
-    <div class="sd">提交后不会直接占档，店主确认后才算约上。</div>
+    <div class="sd">提交后会先为你保留这个时段，店主确认后正式生效。</div>
     <div class="form-row"><label>日期</label><input type="date" id="rDate"></div>
     <div class="form-row"><label>开始时间</label><input type="time" id="rStart" value="18:00"></div>
     <div class="form-row"><label>做多久</label><select id="rHours"><option value="2">2 小时</option><option value="2.5" selected>2.5 小时</option><option value="3">3 小时</option><option value="3.5">3.5 小时</option><option value="4">4 小时</option></select></div>
     <div class="form-row"><label>怎么称呼</label><input type="text" id="rName" placeholder="比如 小鹿"></div>
     <div class="form-row"><label>微信/手机</label><input type="text" id="rContact" placeholder="方便店主联系你"></div>
     <div class="form-row"><label>地点</label><select id="rLocation"><option value="西区宿舍上门">西区宿舍上门</option><option value="燕园食堂">燕园食堂</option></select></div>
-    <div class="field-note">具体位置微信最后联系确认</div>
+    <div class="field-note">地点选好就行，只有需要调整时店主才联系你</div>
     <div class="form-row"><label>做什么款</label><input type="text" id="rStyle" placeholder="比如 裸色猫眼"></div>
     <div class="q-imgrow">
       <button class="imgbtn" id="rImgBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px;margin-right:5px"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>上传款式图</button>
@@ -466,7 +466,7 @@
       <span class="q-imghint">让店主看清你想做的款</span>
     </div>
     <div class="form-row"><label>备注</label><input type="text" id="rNote" placeholder="过敏、特殊要求…可不填"></div>
-    <div class="sheet-foot"><button id="requestCancel">取消</button><button class="save" id="requestSave">提交申请</button></div>
+    <div class="sheet-foot"><button id="requestCancel">取消</button><button class="save" id="requestSave">提交预约</button></div>
   </div>
 </div>
 
@@ -514,11 +514,14 @@ function applyMode() {
   $("ownerBtn").style.display = OWNER ? "none" : "";
   $("ownerOut").style.display = OWNER ? "" : "none";
   $("requestBtn").style.display = OWNER ? "none" : "";
+  $("pageSub").textContent = OWNER
+    ? '你在这里设的时间，客人问"哪天有空"时 bot 会照这个答。'
+    : "点绿色空档，填一次信息提交；时段会先为你保留，店主确认后生效。";
   $("addOrder").style.display = OWNER ? "" : "none";
   if (!OWNER) $("requestsCard").style.display = "none";
   $("daysHint").innerHTML = OWNER
     ? '紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。'
-    : "紫色是已约，绿色是还空着。想约请联系店主本人确认。";
+    : "点绿色空档就能提交预约，提交后会先为你保留时间。";
   $("ordersHint").textContent = OWNER
     ? "客人自己约的、你私下接的，都记在这里。记了之后那段时间就不会再被约。"
     : "这里展示已登记的时间，只有店主可以修改。";
@@ -665,6 +668,8 @@ function renderDays() {
       renderDays();
       return;
     }
+    const req = e.target.closest("[data-request]");
+    if (req) { openRequestForm(req.dataset.request, req.dataset.from, req.dataset.to); return; }
     const q = e.target.closest("[data-quick]");
     if (q) { if (isOwner()) openQuick(q.dataset.quick, q.dataset.from, q.dataset.to); return; }
     const o = e.target.closest("[data-order]");
@@ -690,7 +695,7 @@ function renderSelectedDay() {
       ...d.freeSegments.map((f) =>
         isOwner()
           ? `<span class="blk free" data-quick="${d.date}" data-from="${f[0]}" data-to="${f[1]}" title="点一下记一笔">${f[0]}–${f[1]} 可约</span>`
-          : `<span class="blk free" style="cursor:default">${f[0]}–${f[1]} 可约</span>`
+          : `<span class="blk free" data-request="${d.date}" data-from="${f[0]}" data-to="${f[1]}" title="点一下预约这个时段">${f[0]}–${f[1]} 可约</span>`
       ),
     ];
     const hint = d.tooSoon ? `<span class="d-off">不满 ${d.noticeHours} 小时不能约</span>` : "";
@@ -1145,10 +1150,17 @@ function guestId() {
   return v;
 }
 
+function openRequestForm(date, from, to) {
+  $("rDate").value = date || DATA?.days?.[0]?.date || new Date().toISOString().slice(0, 10);
+  $("rStart").value = from || "18:00";
+  // 默认 2.5 小时；短于 2.5 小时的空档不强行拉长，仍按客人选择记录
+  $("requestSheet").classList.add("on");
+}
+
 $("requestBtn").onclick = () => {
   const d = DATA?.days?.find((x) => x.date === selectedDate) || DATA?.days?.[0];
-  $("rDate").value = d?.date || new Date().toISOString().slice(0, 10);
-  $("requestSheet").classList.add("on");
+  const first = d?.freeSegments?.[0];
+  openRequestForm(d?.date, first?.[0], first?.[1]);
 };
 $("requestCancel").onclick = () => $("requestSheet").classList.remove("on");
 $("requestSheet").onclick = (e) => { if (e.target === $("requestSheet")) $("requestSheet").classList.remove("on"); };
@@ -1208,7 +1220,7 @@ $("requestSave").onclick = async () => {
     }).then((x) => x.json());
     if (r.error) { toast(r.error); return; }
     $("requestSheet").classList.remove("on");
-    toast("申请已提交，店主确认后才算约上");
+    toast("已提交，这个时段先为你保留，店主确认后生效");
     $("rName").value = ""; $("rContact").value = ""; $("rLocation").value = ""; $("rStyle").value = ""; $("rNote").value = "";
     rImgData = ""; $("rImgPrev").style.display = "none";
     await load();

@@ -3,7 +3,8 @@ import { loadAll, saveAll } from "./store.mjs";
 
 const WEEK_CN = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const TZ = "+08:00";
-const ACTIVE = new Set(["pending", "confirmed", "rescheduled"]);
+// 申请提交后先占住时段，确认后正式生效；婉拒/取消会释放
+const ACTIVE = new Set(["request", "pending", "confirmed", "rescheduled"]);
 
 async function load() {
   const d = await loadAll();
@@ -263,13 +264,10 @@ async function saveOrder({ date, start, hours, name, contact, style, price, note
   const clash = (d.orders || []).find(
     (o) => o.date === date && ACTIVE.has(o.status) && toMin(start) < toMin(o.end) && toMin(o.start) < endMin
   );
-  if (clash && !asRequest) {
+  if (clash) {
     return {
       error: `${date} ${clash.start}–${clash.end} 已经排了${clash.name}（${clash.style || "款式待定"}），时间重叠了`,
     };
-  }
-  if (clash && asRequest) {
-    warnings.push(`申请的时段和 ${clash.name} 的正式预约有重叠，确认前需要调整`);
   }
 
   // 当天没排班时提醒，但不拦着
