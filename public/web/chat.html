@@ -490,12 +490,32 @@ $("input").oninput = () => {
 };
 
 /* 首屏上滑提示 */
+function revealActions() {
+  $("welcome").classList.add("show-actions");
+}
 function scrollToActions() {
+  revealActions();
   $("inputbar").classList.remove("welcome-hidden");
   document.querySelector(".actions")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 $("scrollCue").onclick = scrollToActions;
 $("scrollCue").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToActions(); } };
+
+// 上滑后才弹出入口卡片；点提示也可以展开
+$("welcome").addEventListener("scroll", () => {
+  if ($("welcome").scrollTop > 24) revealActions();
+}, { passive: true });
+let touchStartY = 0;
+$("welcome").addEventListener("touchstart", (e) => {
+  touchStartY = e.touches[0]?.clientY || 0;
+}, { passive: true });
+$("welcome").addEventListener("touchmove", (e) => {
+  const y = e.touches[0]?.clientY || 0;
+  if (touchStartY && touchStartY - y > 24) revealActions();
+}, { passive: true });
+$("welcome").addEventListener("wheel", (e) => {
+  if (e.deltaY > 10) revealActions();
+}, { passive: true });
 
 // 首屏不显示输入框，避免挡住上滑提示；上滑或进入对话后再显示
 function syncInputbar() {

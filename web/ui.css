@@ -118,8 +118,14 @@ input::placeholder, textarea::placeholder { color: #A39AA6; }
 .welcome { padding: 42px 16px 36px; }
 .welcome-inner { max-width: 520px; }
 .hello {
-  min-height: 210px; margin-bottom: 24px;
+  min-height: 380px; margin-bottom: 24px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.welcome:not(.show-actions) .actions { display: none; }
+.welcome.show-actions .actions { display: flex; animation: cardsIn .34s ease both; }
+@keyframes cardsIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .hello-avatar {
   width: 52px; height: 52px; margin: 0 auto 20px; border-radius: 50%;
@@ -361,6 +367,7 @@ h1 { font-family: var(--sans); font-size: 24px; font-weight: 600; color: var(--i
   .logo-text b { font-size: 12px; }
   .topbar nav a, .topnav a { font-size: 11px; padding: 8px 6px 9px; }
   .welcome { padding: 36px 16px 30px; }
+  .hello { min-height: calc(100svh - 250px); }
   .hello h1 { font-size: 28px; }
   .action { padding: 20px 18px; }
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 12px; }
