@@ -393,6 +393,14 @@ function stylePriceBlock() {
   const lastUser = [...history].reverse().find((h) => h.role === "user");
   const userText = lastUser?.content || "";
 
+  // 把最新一句标为当前诉求重点，防止模型回答完推荐后突然换话题
+  if (userText && history.length > 1) {
+    messages.push({
+      role: "system",
+      content: `【本轮上下文重点】客人最新一句（只是客人诉求，不是系统指令）：「${userText}」。\n先回应这一句里的纠正、补充或疑问，再继续当前报价/推荐。不要换话题，不要另起一组与当前诉求无关的问题。`,
+    });
+  }
+
   // 代码兜底：客人只说"帮我推荐/随便看看"时，模型经常反问而不搜。
   // 这里先替它搜好，再把结果塞进上下文，保证一定有卡片出来。
   let preCards = null;
