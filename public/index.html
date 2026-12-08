@@ -495,6 +495,11 @@ function revealActions() {
   if (welcome.classList.contains("hide") || welcome.classList.contains("show-actions")) return;
   welcome.classList.add("show-actions");
   $("inputbar").classList.remove("welcome-hidden");
+  // 展开后立即把卡片带进屏幕，不让用户停在半截
+  setTimeout(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector(".actions")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, 30);
 }
 function scrollToActions() {
   revealActions();
@@ -502,13 +507,26 @@ function scrollToActions() {
 $("scrollCue").onclick = scrollToActions;
 $("scrollCue").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToActions(); } };
 
-// 卡片展开规则：点击引导，或原生滚动偏移达到 40px；展开后不再收回
+// 点击引导、轻微上滑或向下滚动都会展开；只触发一次
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 function revealOnScroll() {
-  if ($("welcome").scrollTop >= 40 || window.scrollY >= 40) revealActions();
+  if ($("welcome").scrollTop >= 20 || window.scrollY >= 20) revealActions();
 }
 $("welcome").addEventListener("scroll", revealOnScroll, { passive: true });
 window.addEventListener("scroll", revealOnScroll, { passive: true });
+
+let startY = null;
+function gestureStart(y) { startY = y; }
+function gestureMove(y) {
+  if (startY !== null && startY - y > 4) revealActions();
+}
+document.addEventListener("touchstart", (e) => gestureStart(e.touches[0]?.clientY), { passive: true, capture: true });
+document.addEventListener("touchmove", (e) => gestureMove(e.touches[0]?.clientY ?? startY), { passive: true, capture: true });
+document.addEventListener("touchend", (e) => gestureMove(e.changedTouches[0]?.clientY ?? startY), { passive: true, capture: true });
+document.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") gestureStart(e.clientY); }, { passive: true, capture: true });
+document.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") gestureMove(e.clientY); }, { passive: true, capture: true });
+document.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") gestureMove(e.clientY); }, { passive: true, capture: true });
+document.addEventListener("wheel", (e) => { if (e.deltaY > 0) revealActions(); }, { passive: true, capture: true });
 
 // 首屏不显示输入框，避免挡住上滑提示；上滑或进入对话后再显示
 function syncInputbar() {
