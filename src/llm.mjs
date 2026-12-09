@@ -40,13 +40,15 @@ function visionContext(v) {
 ${v.quote.extra ? `另计：${v.quote.extra}` : ""}
 
 请基于这个结果回答：先说能不能做、大概多少钱，再说一句"我看出是 X+Y，如果不是你告诉我"让客人确认。
+前端会单独展示「识图估价卡」（做法标签 + 明细 + 合计），你的文字不要再逐项复述明细，用一两句口语确认即可。
 ${(a.styles || []).includes("醋酸") ? "注意：这是醋酸款，只能配本甲（39）或浅贴延长（89）。甲膜和高位半贴撑不住，不要推荐这两档。\n" : ""}
-甲型识别经常不准，不要断言"你的甲型是 X"。回复末尾顺便问一句："你想做什么甲型？方圆 / 椭圆 / 杏仁 / 尖。"
+甲型识别经常不准，不要断言"你的甲型是 X"。最多问一句想要的甲型：方圆 / 椭圆 / 杏仁 / 尖。
 不要说"库里有类似的款""我们库里有 XX"这种话——客人不关心库里有没有，只关心能不能做、多少钱。
 手绘、雕花、复杂图案这类图片看不准，回复末尾加一句"具体做法和价格以本人确认为准"。
 注意：上面这个价是按「本甲」算的，不含延长。回答时补一句——想要更长可以选延长
 （甲膜 65 / 高位半贴 69 / 浅贴 89），三种的优缺点让她自己挑，不要替她决定。
 如果明细里有「另计」项（比如醋酸、堆钻、卡通 5–10 元/指），必须原样说出来，不能只报起价。
+收口：确认完价格后，主动问一句要不要帮她看这周空档（调用 check_slots），不要空聊散掉。
 不要重新报价，不要描述识别结果里没有的细节。`;
 }
 
@@ -466,6 +468,34 @@ function stylePriceBlock() {
     }
     if (shouldAskHailey && res.reply && !haileyRe.test(res.reply)) {
       res.reply = res.reply.trimEnd() + "\n\n对了，这个款式里有蹭粉（海莉粉）吗？有的话做几个手指？";
+    }
+
+    // 发图后若没有推荐卡片，补上图库相近款，方便客人对照
+    if (vision?.ok && !res.cards?.length && vision.similar?.length) {
+      res.cards = vision.similar.map((s) => ({
+        id: s.id,
+        name: s.name,
+        img: s.img,
+        priceText: s.price,
+        reason: "图库里接近的款",
+      }));
+    }
+
+    // 给前端一份可解释的估价卡：属性来自 VL，金额来自价目表引擎
+    if (vision?.ok && vision.quote) {
+      const a = vision.analysis || {};
+      res.quoteCard = {
+        styles: a.styles || [],
+        color: a.color || "",
+        length: a.length || "",
+        shape: a.shape || "",
+        confidence: a.confidence,
+        total: vision.quote.total,
+        duration: vision.quote.duration,
+        lines: vision.quote.lines || [],
+        extra: vision.quote.extra || null,
+        downgraded: !!vision.downgraded,
+      };
     }
     return res;
   };

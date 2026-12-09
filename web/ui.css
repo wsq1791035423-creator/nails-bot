@@ -376,6 +376,10 @@ h1 { font-family: var(--sans); font-size: 24px; font-weight: 600; color: var(--i
 .d-today-tag { display: inline-block; background: var(--purple-light); color: var(--purple-deep); border-radius: 999px; white-space: nowrap; }
 .o-style { font-size: 13px; margin-top: 3px; line-height: 1.6; }
 .field-note { margin: -6px 0 12px 88px; font-size: 11px; color: var(--muted); line-height: 1.7; }
+.booking-success { padding: 12px 14px; border-radius: 14px; background: var(--soft); color: var(--ink); font-size: 13px; line-height: 1.9; }
+.booking-link-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.my-booking { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.my-booking a { color: var(--purple-deep); text-decoration: none; white-space: nowrap; }
 .request-img {
   width: 76px; height: 76px; object-fit: cover; border-radius: 12px;
   margin-top: 8px; border: 1px solid var(--line); display: block;

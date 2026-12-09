@@ -222,9 +222,18 @@ export async function analyzeImage(base64, mime = "image/jpeg") {
     tags: s.tags,
   }));
 
+  // 置信度兜底：模型漏填时，按「做法数量 + 是否看清甲型」估一个保守值
+  let confidence = Number(analysis.confidence);
+  if (!Number.isFinite(confidence)) {
+    const styleN = finalStyles.length;
+    const shapeOk = analysis.shape && analysis.shape !== "看不清";
+    confidence = Math.min(0.85, 0.45 + styleN * 0.1 + (shapeOk ? 0.1 : 0));
+  }
+  confidence = Math.max(0, Math.min(1, confidence));
+
   return {
     ok: true,
-    analysis: { ...analysis, styles: finalStyles },
+    analysis: { ...analysis, styles: finalStyles, confidence },
     downgraded,
     similar,
     quote: {

@@ -245,8 +245,80 @@
     border-radius: 999px; opacity: 0; transition: .25s; pointer-events: none; z-index: 99;
   }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 产品链路：一眼看懂怎么用 */
+  .pipeline {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 8px;
+    margin: 18px auto 0; max-width: 420px;
+  }
+  .pipeline span {
+    font-size: 11px; color: var(--muted); letter-spacing: .02em;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,.55); border: 1px solid rgba(232,220,230,.7);
+  }
+  .pipeline i {
+    font-style: normal; color: var(--purple-mid); font-size: 12px; line-height: 1;
+  }
+
+  /* 识图估价卡：属性 → 价目表 → 明细，可解释 */
+  .quote-card {
+    width: min(100%, 320px); margin: 4px 0 2px 42px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; box-shadow: 0 8px 24px rgba(93,78,105,.04);
+  }
+  .quote-card .qh {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 12px 14px 10px; border-bottom: 1px solid rgba(232,220,230,.55);
+  }
+  .quote-card .qh b { font-size: 13px; font-weight: 500; letter-spacing: .02em; }
+  .quote-card .qh .conf {
+    font-size: 11px; color: var(--muted); white-space: nowrap;
+    padding: 2px 8px; border-radius: 999px; background: var(--purple-light);
+  }
+  .quote-card .qh .conf.low { background: var(--warn-bg); color: var(--warn); }
+  .quote-card .tags {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 2px;
+  }
+  .quote-card .tags span {
+    font-size: 11px; color: var(--purple-deep);
+    padding: 3px 8px; border-radius: 999px;
+    background: rgba(244,239,246,.9); border: 1px solid rgba(232,220,230,.65);
+  }
+  .quote-card .meta {
+    padding: 6px 14px 0; font-size: 11px; color: var(--muted); line-height: 1.7;
+  }
+  .quote-card .lines { padding: 10px 14px 4px; }
+  .quote-card .line {
+    display: flex; justify-content: space-between; gap: 12px;
+    font-size: 12.5px; line-height: 1.85; color: var(--ink);
+  }
+  .quote-card .line span:last-child { color: var(--muted); white-space: nowrap; }
+  .quote-card .total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin: 6px 14px 0; padding: 10px 0 4px;
+    border-top: 1px dashed rgba(232,220,230,.8);
+  }
+  .quote-card .total b { font-size: 18px; font-weight: 600; color: var(--purple-deep); letter-spacing: .01em; }
+  .quote-card .total span { font-size: 11px; color: var(--muted); }
+  .quote-card .extra {
+    padding: 0 14px; font-size: 11px; color: var(--warn); line-height: 1.6;
+  }
+  .quote-card .foot {
+    padding: 10px 14px 12px; font-size: 11px; color: var(--muted); line-height: 1.7;
+  }
+  .quote-card .cta {
+    display: flex; gap: 8px; padding: 0 14px 14px;
+  }
+  .quote-card .cta a, .quote-card .cta button {
+    flex: 1; text-align: center; text-decoration: none; cursor: pointer;
+    font: inherit; font-size: 12px; padding: 9px 10px; border-radius: 12px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .quote-card .cta a.primary, .quote-card .cta button.primary {
+    background: var(--purple); border-color: var(--purple); color: #fff;
+  }
 </style>
-<link rel="stylesheet" href="/web/ui.css?v=20261208-6">
+<link rel="stylesheet" href="/web/ui.css?v=20261209-1">
 </head>
 <body>
 
@@ -270,33 +342,43 @@
     <div class="hello">
       <div class="hello-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.1 2.4-5 6.7-5 11.2 0 3.9 2 7.2 5 7.2s5-3.3 5-7.2c0-4.5-1.9-8.8-5-11.2Z"/><path d="m9.6 10.4 2.4-2.5 2.4 2.5-2.4 2.5-2.4-2.5Z"/></svg></div>
       <h1>美甲预约 · Bot</h1>
-      <p class="hello-hi">欢迎～款式估价｜档期查询｜AI 咨询都可以在这里找到</p>
+      <p class="hello-hi">发图估价 · 按价目表计价 · 查空档约时间</p>
+      <div class="pipeline" aria-hidden="true">
+        <span>发图识别</span><i>→</i>
+        <span>价目表算价</span><i>→</i>
+        <span>确认档期</span>
+      </div>
       <p class="hello-limit">每天最多聊 6 轮，想好多问哪句哦</p>
     </div>
     <div class="scroll-cue" id="scrollCue" role="button" tabindex="0" aria-label="上滑查看功能入口">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 10 6 6 6-6"/></svg>
       <span>上滑查看服务</span>
-      <span class="scroll-sub">发图看价 · 价格表 · 档期查看</span>
+      <span class="scroll-sub">发图估价 · 推荐款式 · 查档期</span>
     </div>
     <div class="actions">
       <button class="action" data-img="1">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h-5L7.4 7H4.5A2.5 2.5 0 0 0 2 9.5v8A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5v-8A2.5 2.5 0 0 0 19.5 7h-2.9l-2.1-2.5Z"/><circle cx="12" cy="13" r="4"/></svg></div>
-        <div class="t"><b>发图帮我看价格</b><span>把想做的图发我，我告诉你多少钱</span></div>
+        <div class="t"><b>发图帮我看价格</b><span>识别做法 → 按价目表出明细</span></div>
         <div class="arr">→</div>
       </button>
-      <button class="action" data-link="/web/">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 7.5 3.5 5 3.5-5M9 13h6M9 16h6M12 12.5V19"/></svg></div>
-        <div class="t"><b>自己看价格</b><span>价格都在这，自己挑着算</span></div>
+      <button class="action" data-q="帮我推荐几款显白的">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.8 9H19l-4.2 3.2L16.5 18 12 14.8 7.5 18l1.7-5.8L5 9h5.2L12 3.5Z"/></svg></div>
+        <div class="t"><b>帮我推荐几款</b><span>说偏好，从图库里挑 3 款给你</span></div>
         <div class="arr">→</div>
       </button>
       <button class="action" data-link="/web/schedule.html">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h2M14 14h2M8 17.5h2"/></svg></div>
-        <div class="t"><b>哪天能约</b><span>看看最近的空档</span></div>
+        <div class="t"><b>哪天能约</b><span>看看最近的空档，微信联系店主</span></div>
+        <div class="arr">→</div>
+      </button>
+      <button class="action" data-link="/web/">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 7.5 3.5 5 3.5-5M9 13h6M9 16h6M12 12.5V19"/></svg></div>
+        <div class="t"><b>自己看价格</b><span>价目表自助算，店主也用这个</span></div>
         <div class="arr">→</div>
       </button>
     </div>
     <p class="hello-slow">发送后请稍等，回复会显示在下方消息区；发图识别约十几秒</p>
-    <p class="hello-note">发图看款会有看走眼的时候，颜色、做法以美甲师本人确认为准哦</p>
+    <p class="hello-note">价格由价目表引擎计算，不编价；颜色、做法以美甲师本人确认为准</p>
   </div>
 </div>
 
@@ -370,8 +452,55 @@ function makeMsg(role, html) {
   return wrap;
 }
 
-function addMsg(role, text, cards) {
+function confLabel(c) {
+  const n = Number(c);
+  if (!Number.isFinite(n)) return { text: "待确认", low: true };
+  if (n >= 0.75) return { text: `置信度较高 ${Math.round(n * 100)}%`, low: false };
+  if (n >= 0.5) return { text: `置信度一般 ${Math.round(n * 100)}%`, low: false };
+  return { text: `置信度偏低 ${Math.round(n * 100)}%`, low: true };
+}
+
+function addQuoteCard(q) {
+  if (!q) return;
+  const conf = confLabel(q.confidence);
+  const tags = [...(q.styles || [])];
+  if (q.color) tags.unshift(q.color);
+  const metaBits = [q.length, q.shape].filter(Boolean);
+  const lines = (q.lines || []).map((l) => {
+    const parts = String(l).split("：");
+    const label = parts[0] || l;
+    const amount = parts.slice(1).join("：") || "";
+    return `<div class="line"><span>${esc(label)}</span><span>${esc(amount)}</span></div>`;
+  }).join("");
+  const card = document.createElement("div");
+  card.className = "quote-card";
+  card.innerHTML = `
+    <div class="qh">
+      <b>识图估价</b>
+      <span class="conf${conf.low ? " low" : ""}">${esc(conf.text)}</span>
+    </div>
+    ${tags.length ? `<div class="tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+    ${metaBits.length ? `<div class="meta">${esc(metaBits.join(" · "))}${q.downgraded ? " · 已按猫眼计价（渐变不加价）" : ""}</div>` : ""}
+    <div class="lines">${lines}</div>
+    ${q.extra ? `<div class="extra">另计：${esc(q.extra)}</div>` : ""}
+    <div class="total"><span>${esc(q.duration || "时长待定")}</span><b>${esc(q.total || "")}</b></div>
+    <div class="foot">属性由视觉模型识别，金额由价目表引擎计算，不编价。</div>
+    <div class="cta">
+      <a href="/web/schedule.html">去看档期</a>
+      <button type="button" class="primary" data-fix="不对，做法是…">纠正做法</button>
+    </div>`;
+  card.querySelector("[data-fix]")?.addEventListener("click", (e) => {
+    const t = e.currentTarget.getAttribute("data-fix") || "";
+    $("input").value = t;
+    $("input").focus();
+  });
+  $("chat").appendChild(card);
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+function addMsg(role, text, cards, quoteCard) {
   const wrap = makeMsg(role, fmt(text));
+  if (role === "bot" && quoteCard) addQuoteCard(quoteCard);
 
   if (cards?.length) {
     const box = document.createElement("div");
@@ -469,7 +598,7 @@ async function send(text) {
         ? "\n（这一轮推荐的款式：" + data.cards.map((c) => `${c.id} ${c.name} ${c.priceText}`).join("；") + "）"
         : "";
       history[history.length - 1].content += cardNote;
-      addMsg("bot", reply, data.cards);
+      addMsg("bot", reply, data.cards, data.quoteCard);
     }
   } catch (e) {
     delTyping();

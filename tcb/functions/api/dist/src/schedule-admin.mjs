@@ -1,5 +1,6 @@
 // 档期管理：店主自己设置营业时间、休息日、取消预约
 import { loadAll, saveAll } from "./store.mjs";
+import crypto from "node:crypto";
 
 const WEEK_CN = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const TZ = "+08:00";
@@ -296,6 +297,7 @@ async function saveOrder({ date, start, hours, name, contact, style, price, note
     hours: dur,
     note: (note || "").trim(),
     location: String(location || "").trim(),
+    publicKey: crypto.randomBytes(8).toString("hex"),
     img: typeof img === "string" && img.startsWith("data:image/") ? img : "",
     status: asRequest ? "request" : "confirmed", // 客人申请不占档，店主确认后才占
     source: asRequest ? "guest" : "manual",
@@ -307,6 +309,7 @@ async function saveOrder({ date, start, hours, name, contact, style, price, note
   return {
     ok: true,
     orderId: entry.id,
+    publicKey: entry.publicKey,
     summary: asRequest
       ? `申请已提交：${date} ${start}–${end}，${entry.name}，${entry.style || "款式待定"}，等店主确认`
       : `已记录：${date} ${start}–${end}，${entry.name}，${entry.style || "款式待定"}`,

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的预约 · 美甲预约 bot</title>
+<link rel="stylesheet" href="/web/ui.css">
+<style>
+  .booking-wrap { max-width: 520px; margin: 0 auto; padding: 42px 16px 50px; }
+  .booking-card { background:#fff; border:1px solid var(--line); border-radius:20px; padding:24px; box-shadow:var(--shadow); }
+  .booking-card h1 { margin:0 0 8px; font-size:24px; font-weight:600; }
+  .booking-status { display:inline-flex; padding:5px 12px; border-radius:999px; background:var(--purple-light); color:var(--purple-deep); font-size:12px; margin-bottom:18px; }
+  .booking-status.confirmed { background:var(--ok-bg); color:var(--ok); }
+  .booking-status.rejected, .booking-status.cancelled { background:var(--danger-bg); color:var(--danger); }
+  .booking-line { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .booking-line span { color:var(--muted); }
+  .booking-line b { font-weight:500; text-align:right; }
+  .booking-note { margin:18px 0 0; color:var(--muted); font-size:12px; line-height:1.9; }
+  .booking-actions { display:flex; gap:10px; margin-top:20px; }
+  .booking-actions a { flex:1; text-align:center; padding:11px; border-radius:14px; text-decoration:none; font-size:13px; background:var(--purple-deep); color:#fff; }
+  .booking-actions a.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo-area">
+    <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.1 2.4-5 6.7-5 11.2 0 3.9 2 7.2 5 7.2s5-3.3 5-7.2c0-4.5-1.9-8.8-5-11.2Z"/><path d="m9.6 10.4 2.4-2.5 2.4 2.5-2.4 2.5-2.4-2.5Z"/></svg></div>
+    <div class="logo-text"><b>美甲预约 bot</b></div>
+  </div>
+  <nav><a href="/web/chat.html">AI 对话</a><a href="/web/styles.html">款式</a><a href="/web/">报价器</a><a href="/web/schedule.html">档期管理</a></nav>
+</header>
+<main class="booking-wrap">
+  <section class="booking-card" id="card">
+    <h1>我的预约</h1>
+    <div id="content"><div class="loading-tip">正在读取预约状态…</div></div>
+  </section>
+  <div class="page-foot">价格以到店确认为准，档期需本人确认</div>
+</main>
+<script>
+const API_BASE = location.hostname.includes("tcloudbaseapp.com")
+  ? "https://nails-d8gwb3c4fc9154678.service.tcloudbase.com"
+  : "";
+const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const params = new URLSearchParams(location.search);
+const id = params.get("id") || "";
+const key = params.get("key") || "";
+
+function showError(message) {
+  document.querySelector("#content").innerHTML = `<div class="empty-tip">${esc(message)}</div><div class="booking-actions"><a href="/web/schedule.html">回到档期页</a></div>`;
+}
+
+async function load() {
+  if (!id || !key) { showError("链接不完整，请使用提交预约后生成的查询链接"); return; }
+  try {
+    const r = await fetch(`${API_BASE}/api/booking?id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`).then((x) => x.json());
+    if (r.error) { showError(r.error); return; }
+    const statusClass = ["confirmed","rescheduled"].includes(r.status) ? "confirmed" : ["cancelled","rejected"].includes(r.status) ? r.status : "";
+    const note = r.status === "confirmed"
+      ? "预约已确认，按这个时间到店或等店主上门就好。"
+      : r.status === "request"
+        ? "申请已提交，这个时段已先为你保留，店主确认后正式生效。"
+        : r.status === "rejected"
+          ? "这次没能约上，可以回档期页选择其他时间。"
+          : "如有变化，以店主联系你的信息为准。";
+    document.querySelector("#content").innerHTML = `
+      <span class="booking-status ${statusClass}">${esc(r.statusText)}</span>
+      <div class="booking-line"><span>预约编号</span><b>${esc(r.id)}</b></div>
+      <div class="booking-line"><span>日期</span><b>${esc(r.date)}</b></div>
+      <div class="booking-line"><span>时间</span><b>${esc(r.start)}–${esc(r.end)}</b></div>
+      <div class="booking-line"><span>称呼</span><b>${esc(r.name)}</b></div>
+      <div class="booking-line"><span>款式</span><b>${esc(r.style || "款式待定")}</b></div>
+      <div class="booking-line"><span>地点</span><b>${esc(r.location || "待定")}</b></div>
+      <p class="booking-note">${esc(note)}</p>
+      <div class="booking-actions"><a href="/web/schedule.html">再看档期</a><a class="ghost" href="/web/chat.html">去问价格</a></div>`;
+  } catch (e) {
+    showError("网络不太对，稍后再试试");
+  }
+}
+load();
+</script>
+</body>
+</html>
