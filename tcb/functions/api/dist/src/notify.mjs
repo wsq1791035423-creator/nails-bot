@@ -22,7 +22,7 @@ async function sendServerChan(title, lines) {
 
 export async function notifyNewOrder(order = {}) {
   const isRequest = order.status === "request";
-  const title = `${isRequest ? "新预约申请" : "新预约"}：${order.name || "客人"} ${order.date || ""} ${order.start || ""}`.trim();
+  const title = `${isRequest ? "新预约申请" : "预约成功"}：${order.name || "客人"} ${order.date || ""} ${order.start || ""}`.trim();
   return sendServerChan(title, [
     `客人：${order.name || "未留名"}`,
     `时间：${order.date || "待定"} ${order.start || ""}${order.end ? "–" + order.end : ""}`,

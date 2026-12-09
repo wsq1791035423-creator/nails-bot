@@ -8,7 +8,7 @@ import { hitChat, hitRequest } from "./ratelimit.mjs";
 import { isAdminKey } from "./auth.mjs";
 import { notifyNewOrder } from "./notify.mjs";
 import { sendAppointmentReminders } from "./reminders.mjs";
-import { readStylePrices, writeStylePrices, setStylePrice } from "./store.mjs";
+import { readStylePrices, writeStylePrices, setStylePrice, loadAll } from "./store.mjs";
 import { readSchedule, saveDay, saveWeekly, saveRules, cancelOrder, createOrder, requestOrder, approveRequest, rejectRequest, upcomingDays, purgeCancelled } from "./schedule-admin.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,7 +33,7 @@ function adminDenied(res, body) {
 
 // 客人查看用的订单：不暴露联系方式和备注
 function publicOrder(o) {
-  const { contact, note, ...rest } = o;
+  const { contact, note, publicKey, ...rest } = o;
   return rest;
 }
 
@@ -160,6 +160,42 @@ export async function handle(req, res) {
     return;
   }
 
+  // 客人查询自己的预约：需要订单号 + 私密查询码，不暴露联系方式和备注
+  if (req.method === "GET" && urlPath === "/api/booking") {
+    try {
+      const id = parsed.searchParams.get("id") || "";
+      const key = parsed.searchParams.get("key") || "";
+      const d = await loadAll();
+      const o = (d.orders || []).find((x) => x.id === id && x.publicKey === key);
+      if (!o) {
+        json(res, { error: "没找到这条预约，检查链接是否完整" }, 404);
+        return;
+      }
+      json(res, {
+        id: o.id,
+        date: o.date,
+        start: o.start,
+        end: o.end,
+        name: o.name,
+        style: o.style,
+        location: o.location,
+        status: o.status,
+        statusText: {
+          request: "待店主确认",
+          pending: "待确认",
+          confirmed: "预约已确认",
+          rescheduled: "改约已确认",
+          cancelled: "已取消",
+          rejected: "这次未能约上",
+          done: "已完成",
+        }[o.status] || o.status,
+      });
+    } catch (e) {
+      json(res, { error: String(e.message || e) }, 500);
+    }
+    return;
+  }
+
   // 店主登录校验（不改任何数据）
   if (req.method === "POST" && urlPath === "/api/admin/check") {
     try {
@@ -282,6 +318,7 @@ export async function handle(req, res) {
   if (req.method === "POST" && urlPath === "/api/requests/create") {
     try {
       const body = await readBody(req);
+      if (adminDenied(res, body)) return;
       const visitorId = String(body.visitorId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
       const identity = visitorId ? "v:" + visitorId : (req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
       const rl = await hitRequest(identity);

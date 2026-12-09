@@ -289,7 +289,9 @@
     <span id="modeText">查看模式</span>
     <button id="ownerBtn">店主登录</button>
     <button id="ownerOut" style="display:none">退出店主</button>
-    <button id="requestBtn">提交预约申请</button>
+    <button id="requestBtn" style="display:none">提交预约申请</button>
+    <button id="myBookingsBtn" style="display:none">我的预约</button>
+
   </div>
 
   <div class="stats" id="stats"></div>
@@ -470,6 +472,27 @@
   </div>
 </div>
 
+<!-- 提交成功：给客人查询链接 -->
+<div class="sheet" id="bookingSuccessSheet">
+  <div class="sheet-inner">
+    <h3>预约已提交</h3>
+    <div class="sd">这个时段已先为你保留。保存下面的链接，随时查看店主是否确认。</div>
+    <div class="booking-success" id="bookingSuccessText"></div>
+    <div class="sheet-foot"><button id="copyBookingLink">复制查询链接</button><a class="save booking-link-btn" id="bookingStatusLink" href="#">查看预约状态</a></div>
+    <div class="sheet-foot"><button id="bookingSuccessClose">知道了</button></div>
+  </div>
+</div>
+
+<!-- 我的预约 -->
+<div class="sheet" id="myBookingsSheet">
+  <div class="sheet-inner">
+    <h3>我的预约</h3>
+    <div class="sd">这个浏览器里提交过的预约会保存在这里，点进去看最新状态。</div>
+    <div id="myBookings"></div>
+    <div class="sheet-foot"><button id="myBookingsClose">关闭</button></div>
+  </div>
+</div>
+
 <!-- 店主登录 -->
 <div class="sheet" id="ownerSheet">
   <div class="sheet-inner">
@@ -513,15 +536,16 @@ function applyMode() {
   $("ownerBtn").textContent = OWNER ? "已登录" : "店主登录";
   $("ownerBtn").style.display = OWNER ? "none" : "";
   $("ownerOut").style.display = OWNER ? "" : "none";
-  $("requestBtn").style.display = OWNER ? "none" : "";
+  $("requestBtn").style.display = "none";
+  $("myBookingsBtn").style.display = "none";
   $("pageSub").textContent = OWNER
     ? '你在这里设的时间，客人问"哪天有空"时 bot 会照这个答。'
-    : "点绿色空档，填一次信息提交；时段会先为你保留，店主确认后生效。";
+    : "看好了把时间、款式和参考图微信发给我，我确认后会登记到档期里。";
   $("addOrder").style.display = OWNER ? "" : "none";
   if (!OWNER) $("requestsCard").style.display = "none";
   $("daysHint").innerHTML = OWNER
     ? '紫色是已约，绿色是还空着。<b>点绿色的空档就能记一笔</b>；点「改」调营业时间。'
-    : "点绿色空档就能提交预约，提交后会先为你保留时间。";
+    : "紫色是已约，绿色是可约。看好哪段，截图微信发我确认。";
   $("ordersHint").textContent = OWNER
     ? "客人自己约的、你私下接的，都记在这里。记了之后那段时间就不会再被约。"
     : "这里展示已登记的时间，只有店主可以修改。";
@@ -695,7 +719,7 @@ function renderSelectedDay() {
       ...d.freeSegments.map((f) =>
         isOwner()
           ? `<span class="blk free" data-quick="${d.date}" data-from="${f[0]}" data-to="${f[1]}" title="点一下记一笔">${f[0]}–${f[1]} 可约</span>`
-          : `<span class="blk free" data-request="${d.date}" data-from="${f[0]}" data-to="${f[1]}" title="点一下预约这个时段">${f[0]}–${f[1]} 可约</span>`
+          : `<span class="blk free" style="cursor:default">${f[0]}–${f[1]} 可约</span>`
       ),
     ];
     const hint = d.tooSoon ? `<span class="d-off">不满 ${d.noticeHours} 小时不能约</span>` : "";
@@ -1013,12 +1037,19 @@ function renderRequests() {
         <div class="o-meta">${o.contact || ""}${o.location ? " · 地点：" + o.location : ""}${o.note ? " · " + o.note : ""}</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
+        ${o.contact ? `<button class="btn-s" data-copy-contact="${o.contact}">复制联系方式</button>` : ""}
         <button class="btn-s primary" data-approve="${o.id}">确认预约</button>
         <button class="btn-s" data-reject="${o.id}">婉拒</button>
       </div>
     </div>`).join("");
 
   $("requests").onclick = async (e) => {
+    const cp = e.target.closest("[data-copy-contact]");
+    if (cp) {
+      try { await navigator.clipboard.writeText(cp.dataset.copyContact); toast("已复制：" + cp.dataset.copyContact); }
+      catch { toast("复制失败，请长按联系方式复制"); }
+      return;
+    }
     const a = e.target.closest("[data-approve]");
     const rj = e.target.closest("[data-reject]");
     if (!a && !rj) return;
@@ -1150,6 +1181,27 @@ function guestId() {
   return v;
 }
 
+function bookingUrl(id, key) {
+  return `/web/booking.html?id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`;
+}
+
+function saveMyBooking(r) {
+  if (!r?.orderId || !r?.publicKey) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem("myNailBookings") || "[]"); } catch {}
+  list = list.filter((x) => x.id !== r.orderId);
+  list.unshift({ id: r.orderId, key: r.publicKey, date: $("rDate").value, start: $("rStart").value });
+  localStorage.setItem("myNailBookings", JSON.stringify(list.slice(0, 10)));
+}
+
+function showBookingSuccess(r) {
+  saveMyBooking(r);
+  const url = bookingUrl(r.orderId, r.publicKey);
+  $("bookingSuccessText").innerHTML = `预约编号：<b>${r.orderId}</b><br>查询链接已经生成，截图或收藏都可以。`;
+  $("bookingStatusLink").href = url;
+  $("bookingSuccessSheet").classList.add("on");
+}
+
 function openRequestForm(date, from, to) {
   $("rDate").value = date || DATA?.days?.[0]?.date || new Date().toISOString().slice(0, 10);
   $("rStart").value = from || "18:00";
@@ -1220,7 +1272,7 @@ $("requestSave").onclick = async () => {
     }).then((x) => x.json());
     if (r.error) { toast(r.error); return; }
     $("requestSheet").classList.remove("on");
-    toast("已提交，这个时段先为你保留，店主确认后生效");
+    showBookingSuccess(r);
     $("rName").value = ""; $("rContact").value = ""; $("rLocation").value = ""; $("rStyle").value = ""; $("rNote").value = "";
     rImgData = ""; $("rImgPrev").style.display = "none";
     await load();
@@ -1230,6 +1282,22 @@ $("requestSave").onclick = async () => {
     $("requestSave").disabled = false;
   }
 };
+
+$("bookingSuccessClose").onclick = () => $("bookingSuccessSheet").classList.remove("on");
+$("copyBookingLink").onclick = async () => {
+  const url = new URL($("bookingStatusLink").href, location.href).href;
+  try { await navigator.clipboard.writeText(url); toast("查询链接已复制"); } catch { toast("复制失败，长按链接保存"); }
+};
+
+$("myBookingsBtn").onclick = () => {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem("myNailBookings") || "[]"); } catch {}
+  $("myBookings").innerHTML = list.length ? list.map((b) => `
+    <div class="my-booking"><span>${b.date} ${b.start} · ${b.id}</span><a href="${bookingUrl(b.id, b.key)}">查看状态 →</a></div>
+  `).join("") : `<div class="empty-tip">还没有提交过预约</div>`;
+  $("myBookingsSheet").classList.add("on");
+};
+$("myBookingsClose").onclick = () => $("myBookingsSheet").classList.remove("on");
 
 (async function init() {
   // 有密码就直接请求店主档期；接口同时完成鉴权，少一次串行请求
