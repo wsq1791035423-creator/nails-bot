@@ -149,7 +149,7 @@ export async function handle(req, res) {
       const result = await chat(body.messages ?? [], body.image);
       const safeResult = result && typeof result === "object" ? result : {};
       if (typeof safeResult.reply !== "string" || !safeResult.reply.trim()) {
-        safeResult.reply = "我这边刚才没接上，你再说一次，我马上接着算。";
+        safeResult.reply = "刚才有点慢，没回完整。你再发一次就好，一般马上能接上～";
       }
       res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
       res.end(JSON.stringify(safeResult));

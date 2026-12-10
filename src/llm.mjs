@@ -509,7 +509,7 @@ function stylePriceBlock() {
     if (!toolCalls.length) {
       const text = messageText(msg).trim();
       if (!text) console.warn("LLM 空回复:", JSON.stringify(data).slice(0, 400));
-      return finalize({ reply: text || "我这边刚才没接上，你再说一次，我马上接着算。", cards, toolLog, vision });
+      return finalize({ reply: text || "刚才有点慢，没回完整。你再发一次就好，一般马上能接上～", cards, toolLog, vision });
     }
 
     messages.push({ role: "assistant", content: messageText(msg), tool_calls: toolCalls });

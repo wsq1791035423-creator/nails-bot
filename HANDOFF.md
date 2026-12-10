@@ -78,10 +78,11 @@
 
 ## 6. 首页交互与动画
 
+- 视觉方向：轻奢工作室雾紫（深葡萄紫主色、Noto Serif SC 品牌字、无阴影细线面板）。样式优先改 `web/ui.css`。
 - 首屏：标题 +「发图估价 · 按价目表计价 · 查空档约时间」+ 链路提示（发图识别 → 价目表算价 → 确认档期）+「上滑查看服务」。
-- 四张服务卡片（发图估价 / 帮我推荐 / 哪天能约 / 自己看价格），初始 `opacity:0 / translateY(30px) / pointer-events:none`，保留占位。
+- 四张服务入口（发图估价 / 看看图库 / 哪天能约 / 自己看价格），初始 `opacity:0 / translateY(30px) / pointer-events:none`，保留占位。
 - 点击引导或滚动后展开，永久保持，不收回；展开后平滑滚到卡片，输入框随后显示。
-- 「自己看价格」「哪天能约」直接跳页，不耗 AI 次数；「帮我推荐」走对话，计入每日轮次。
+- 「看看图库」「自己看价格」「哪天能约」直接跳页，不耗 AI 次数。
 - 使用 View Transitions + 轻量淡出降级；动画只用 transform/opacity，支持 prefers-reduced-motion。
 
 ## 7. 款式与图片识别
@@ -114,6 +115,7 @@ node scripts/deploy-tcb-function.mjs
 - 不要直接用空环境变量部署，否则线上会丢失模型/KV配置。
 - `scripts/deploy-tcb-reminder.mjs` 是独立事件函数 reminder 的部署脚本；实际定时调度已经走 GitHub Actions。
 - 公共 CSS 有版本号参数，改样式后记得递增，避免手机缓存。
+- 云函数超时：`api` 90 秒、`reminder` 60 秒（发图估价 + 冷启动需要更宽窗口，避免早上「没接上」）。
 
 ## 9. 测试与注意事项
 

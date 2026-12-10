@@ -4,21 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>美甲预约 · Bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #2D2D2D;
-    --muted: #7A7A8A;
-    --line: #E8DCE6;
-    --bg: #F7F1F5;
-    --card: #ffffff;
-    --purple: #B89FD8;
-    --purple-light: #F4EFF6;
-    --purple-mid: #D6C4E2;
-    --purple-deep: #9B7FB3;
+    --ink: #24182C;
+    --muted: #7A6E80;
+    --line: #D9CEDC;
+    --bg: #F3ECF4;
+    --card: #FFFBFF;
+    --purple: #7A4F96;
+    --purple-light: #EDE3F2;
+    --purple-mid: #B89BC8;
+    --purple-deep: #4F2F66;
     --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
-    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    --ok: #6b9c84; --ok-bg: #edf4ef;
-    --danger: #b87c8c; --danger-bg: #f9edf0; --warn: #9a8762; --warn-bg: #f8f2e8;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --ok: #6FA58A; --ok-bg: #EDF5F0;
+    --danger: #B87A86; --danger-bg: #F8EEF0; --warn: #9A8562; --warn-bg: #F7F1E8;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -26,10 +29,9 @@
     margin: 0; color: var(--ink); font-family: var(--sans); font-weight: 400;
     background-color: var(--bg);
     background-image:
-      radial-gradient(900px 560px at 6% -8%, rgba(232,220,230,.48), transparent 70%),
-      radial-gradient(760px 620px at 96% 10%, rgba(184,159,216,.11), transparent 72%),
-      radial-gradient(rgba(51,51,51,.035) .4px, transparent .4px);
-    background-size: auto, auto, 18px 18px;
+      radial-gradient(920px 560px at 50% -18%, rgba(79,47,102,.22), transparent 60%),
+      radial-gradient(640px 420px at 100% 8%, rgba(122,79,150,.12), transparent 68%),
+      linear-gradient(180deg, #EDE4F1 0%, var(--bg) 38%, #EFE8F2 100%);
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     display: flex; flex-direction: column;
@@ -50,7 +52,7 @@
     color: var(--purple); font-size: 16px;
   }
   .logo-mark svg { width: 20px; height: 20px; }
-  .logo-text b { display: block; font-size: 13px; font-weight: 400; letter-spacing: .02em; }
+  .logo-text b { display: block; font-family: var(--serif); font-size: 13px; font-weight: 500; letter-spacing: .06em; }
   .logo-text span { font-size: 11px; color: var(--muted); display: block; }
   nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   nav a {
@@ -93,23 +95,29 @@
     .welcome { padding-top: 42px; }
     .hello { min-height: calc(100svh - 250px); }
   }
-  .hello-avatar {
-    width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 24px;
-    background: rgba(255,255,255,.52);
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(232,220,230,.7); color: var(--purple);
+  .hello-mark {
+    width: 36px; height: 1px; margin: 0 auto 22px;
+    background: linear-gradient(90deg, transparent, var(--purple-deep), transparent);
   }
-  .hello-avatar svg { width: 30px; height: 30px; }
+  .hello-kicker {
+    margin: 0 0 14px; font-size: 11px; letter-spacing: .28em;
+    color: var(--purple-deep); text-transform: uppercase;
+  }
   .hello h1 {
-    margin: 0 0 18px; font-family: var(--sans); font-weight: 400;
-    font-size: clamp(28px, 5.2vw, 36px); letter-spacing: .04em; color: var(--ink);
+    margin: 0 0 14px; font-family: var(--serif); font-weight: 500;
+    font-size: clamp(36px, 8vw, 46px); letter-spacing: .12em; color: var(--ink);
+    line-height: 1.15;
   }
   .hello p { margin: 0; font-size: 12px; font-weight: 400; line-height: 2.2; color: var(--muted); }
-  .hello .hello-hi { color: var(--muted); font-size: 13px; line-height: 2.2; }
+  .hello .hello-hi {
+    color: var(--ink); font-size: 14px; line-height: 1.9; letter-spacing: .04em;
+    opacity: .78;
+  }
   .hello .hello-limit {
-    display: inline-flex; align-items: center; margin-top: 16px; padding: 3px 10px;
-    border: 1px solid rgba(232,220,230,.65); border-radius: 8px;
-    background: rgba(255,255,255,.42); color: var(--muted); font-size: 10.5px;
+    display: inline-flex; align-items: center; margin-top: 22px; padding: 6px 14px;
+    border: 1px solid rgba(79,47,102,.18); border-radius: 999px;
+    background: rgba(255,251,255,.72); color: var(--purple-deep); font-size: 11px;
+    letter-spacing: .04em;
   }
   .hello-slow {
     margin: 5px auto 0; max-width: 340px; color: var(--muted); font-size: 10.5px;
@@ -120,34 +128,39 @@
     font-size: 10.5px; font-weight: 400; color: #999099; line-height: 1.9;
   }
 
-  .actions { display: flex; flex-direction: column; gap: 16px; }
-  .action {
-    display: flex; align-items: center; gap: 16px; text-align: left;
-    width: 100%; padding: 22px 24px; border-radius: 20px;
-    background: rgba(255,255,255,.86);
-    border: 1px solid rgba(232,220,230,.62);
-    box-shadow: 0 8px 28px rgba(93,78,105,.035);
-    font: inherit; color: inherit; cursor: pointer;
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+  .actions {
+    display: flex; flex-direction: column; gap: 12px;
   }
-  .action:hover {
-    border-color: rgba(184,159,216,.48); background: rgba(255,255,255,.96);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 36px rgba(184,159,216,.10);
+  .action {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    width: 100%; padding: 18px 16px; border-radius: 16px;
+    background: rgba(255,251,255,.9);
+    border: 1px solid rgba(79,47,102,.14);
+    box-shadow: none;
+    font: inherit; color: inherit; cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .action:hover, .action:focus-visible {
+    background: rgba(237,227,242,.8);
+    border-color: rgba(79,47,102,.28);
+    transform: translateY(-1px);
   }
   .action .ic {
-    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
-    background: rgba(241,234,244,.72); color: var(--purple);
+    width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+    background: var(--purple-deep); color: #fff; border: 0;
     display: flex; align-items: center; justify-content: center;
   }
-  .action .ic svg { width: 22px; height: 22px; }
-  .action .t b { display: block; font-size: 14px; font-weight: 400; letter-spacing: .02em; }
-  .action .t span { font-size: 12px; color: var(--muted); display: block; margin-top: 6px; line-height: 1.9; }
-  .action .arr { margin-left: auto; color: var(--purple-mid); font-size: 16px; font-weight: 300; }
+  .action .ic svg { width: 18px; height: 18px; stroke-width: 1.4; }
+  .action .t b {
+    display: block; font-family: var(--serif); font-size: 16px; font-weight: 500;
+    letter-spacing: .06em; color: var(--ink);
+  }
+  .action .t span { font-size: 12px; color: var(--muted); display: block; margin-top: 6px; line-height: 1.7; }
+  .action .arr { margin-left: auto; color: var(--purple-deep); font-size: 18px; font-weight: 300; }
   @media (max-width: 620px) {
-    .welcome { padding-top: 46px; }
-    .hello { margin-bottom: 34px; }
-    .action { padding: 18px; border-radius: 18px; }
+    .welcome { padding-top: 36px; }
+    .hello { margin-bottom: 22px; }
+    .action { padding: 18px 16px; }
   }
 
   /* 对话 */
@@ -163,13 +176,13 @@
     background: var(--purple-light); border: 1px solid var(--line);
     display: flex; align-items: center; justify-content: center; font-size: 15px;
   }
-  .msg.user .avatar { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .msg.user .avatar { background: var(--purple-deep); border-color: var(--purple-deep); color: #fff; }
   .bubble {
     padding: 11px 15px; border-radius: 4px; font-size: 13.5px; line-height: 1.7;
     white-space: pre-wrap; word-break: break-word;
   }
   .msg.bot .bubble { background: var(--card); border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; }
-  .msg.user .bubble { background: var(--purple); color: #fff; border-radius: 14px 4px 14px 14px; }
+  .msg.user .bubble { background: #4F2F66; color: #fff; border-radius: 14px 4px 14px 14px; }
   .bubble.limit { background: #fdf2f5; border-color: #f0d0d8; color: #a8445a; }
 
   /* 卡片 */
@@ -194,12 +207,12 @@
   .input-inner {
     max-width: 640px; margin: 0 auto;
     display: flex; align-items: flex-end; gap: 8px;
-    background: var(--card); border: 1px solid rgba(232,220,230,.8); border-radius: 20px;
-    box-shadow: 0 6px 22px rgba(93,78,105,.035); padding: 11px 13px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: none; padding: 11px 13px;
   }
   .imgbtn {
     width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
-    border: 1px solid var(--line); background: var(--purple-light); color: var(--purple);
+    border: 1px solid var(--line); background: transparent; color: var(--purple-deep);
     cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 17px;
   }
   #input {
@@ -209,12 +222,12 @@
   }
   #input::placeholder { color: var(--muted); }
   .sendbtn {
-    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
-    border: none; background: var(--purple); color: #fff; cursor: pointer;
+    width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
+    border: none; background: #4F2F66; color: #fff; cursor: pointer;
     display: flex; align-items: center; justify-content: center; font-size: 15px;
     transition: .18s;
   }
-  .sendbtn:hover:not(:disabled) { background: #A98EC6; }
+  .sendbtn:hover:not(:disabled) { background: #3C234F; }
   .sendbtn:disabled { opacity: .4; cursor: default; }
   .tip { text-align: center; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 12px; line-height: 1.8; }
 
@@ -248,29 +261,28 @@
 
   /* 产品链路：一眼看懂怎么用 */
   .pipeline {
-    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 8px;
-    margin: 18px auto 0; max-width: 420px;
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+    margin: 20px auto 0; max-width: 420px;
+    color: var(--purple-deep); font-size: 11px; letter-spacing: .16em;
   }
   .pipeline span {
-    font-size: 11px; color: var(--muted); letter-spacing: .02em;
-    padding: 4px 10px; border-radius: 999px;
-    background: rgba(255,255,255,.55); border: 1px solid rgba(232,220,230,.7);
+    padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit;
   }
   .pipeline i {
-    font-style: normal; color: var(--purple-mid); font-size: 12px; line-height: 1;
+    font-style: normal; color: var(--purple-mid); font-size: 11px; line-height: 1; letter-spacing: 0;
   }
 
   /* 识图估价卡：属性 → 价目表 → 明细，可解释 */
   .quote-card {
     width: min(100%, 320px); margin: 4px 0 2px 42px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    overflow: hidden; box-shadow: 0 8px 24px rgba(93,78,105,.04);
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; box-shadow: none;
   }
   .quote-card .qh {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 12px 14px 10px; border-bottom: 1px solid rgba(232,220,230,.55);
+    padding: 12px 14px 10px; border-bottom: 1px solid var(--line);
   }
-  .quote-card .qh b { font-size: 13px; font-weight: 500; letter-spacing: .02em; }
+  .quote-card .qh b { font-family: var(--serif); font-size: 13px; font-weight: 500; letter-spacing: .04em; }
   .quote-card .qh .conf {
     font-size: 11px; color: var(--muted); white-space: nowrap;
     padding: 2px 8px; border-radius: 999px; background: var(--purple-light);
@@ -298,7 +310,7 @@
     margin: 6px 14px 0; padding: 10px 0 4px;
     border-top: 1px dashed rgba(232,220,230,.8);
   }
-  .quote-card .total b { font-size: 18px; font-weight: 600; color: var(--purple-deep); letter-spacing: .01em; }
+  .quote-card .total b { font-family: var(--serif); font-size: 18px; font-weight: 500; color: var(--purple-deep); letter-spacing: .02em; }
   .quote-card .total span { font-size: 11px; color: var(--muted); }
   .quote-card .extra {
     padding: 0 14px; font-size: 11px; color: var(--warn); line-height: 1.6;
@@ -315,10 +327,10 @@
     border: 1px solid var(--line); background: #fff; color: var(--ink);
   }
   .quote-card .cta a.primary, .quote-card .cta button.primary {
-    background: var(--purple); border-color: var(--purple); color: #fff;
+    background: var(--purple-deep); border-color: var(--purple-deep); color: #fff;
   }
 </style>
-<link rel="stylesheet" href="/web/ui.css?v=20261209-1">
+<link rel="stylesheet" href="/web/ui.css?v=20261210-wait">
 </head>
 <body>
 
@@ -326,7 +338,7 @@
   <div class="logo-area">
     <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.1 2.4-5 6.7-5 11.2 0 3.9 2 7.2 5 7.2s5-3.3 5-7.2c0-4.5-1.9-8.8-5-11.2Z"/><path d="m9.6 10.4 2.4-2.5 2.4 2.5-2.4 2.5-2.4-2.5Z"/></svg></div>
     <div class="logo-text">
-      <b>美甲预约 bot</b>
+      <b>美甲预约</b>
     </div>
   </div>
   <nav>
@@ -340,20 +352,21 @@
 <div class="welcome" id="welcome">
   <div class="welcome-inner">
     <div class="hello">
-      <div class="hello-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.1 2.4-5 6.7-5 11.2 0 3.9 2 7.2 5 7.2s5-3.3 5-7.2c0-4.5-1.9-8.8-5-11.2Z"/><path d="m9.6 10.4 2.4-2.5 2.4 2.5-2.4 2.5-2.4-2.5Z"/></svg></div>
-      <h1>美甲预约 · Bot</h1>
+      <div class="hello-mark" aria-hidden="true"></div>
+      <p class="hello-kicker">ATELIER · NAILS</p>
+      <h1>美甲预约</h1>
       <p class="hello-hi">发图估价 · 按价目表计价 · 查空档约时间</p>
       <div class="pipeline" aria-hidden="true">
-        <span>发图识别</span><i>→</i>
-        <span>价目表算价</span><i>→</i>
+        <span>发图识别</span><i>·</i>
+        <span>价目表算价</span><i>·</i>
         <span>确认档期</span>
       </div>
-      <p class="hello-limit">每天最多聊 6 轮，想好多问哪句哦</p>
+      <p class="hello-limit">每天最多聊 6 轮</p>
     </div>
     <div class="scroll-cue" id="scrollCue" role="button" tabindex="0" aria-label="上滑查看功能入口">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 10 6 6 6-6"/></svg>
       <span>上滑查看服务</span>
-      <span class="scroll-sub">发图估价 · 推荐款式 · 查档期</span>
+      <span class="scroll-sub">发图估价 · 图库 · 查档期</span>
     </div>
     <div class="actions">
       <button class="action" data-img="1">
@@ -361,9 +374,9 @@
         <div class="t"><b>发图帮我看价格</b><span>识别做法 → 按价目表出明细</span></div>
         <div class="arr">→</div>
       </button>
-      <button class="action" data-q="帮我推荐几款显白的">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.8 9H19l-4.2 3.2L16.5 18 12 14.8 7.5 18l1.7-5.8L5 9h5.2L12 3.5Z"/></svg></div>
-        <div class="t"><b>帮我推荐几款</b><span>说偏好，从图库里挑 3 款给你</span></div>
+      <button class="action" data-link="/web/styles.html">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="14.5" width="7" height="7" rx="1.5"/></svg></div>
+        <div class="t"><b>看看图库</b><span>翻翻做过的款，看中了再来问</span></div>
         <div class="arr">→</div>
       </button>
       <button class="action" data-link="/web/schedule.html">
@@ -377,7 +390,7 @@
         <div class="arr">→</div>
       </button>
     </div>
-    <p class="hello-slow">发送后请稍等，回复会显示在下方消息区；发图识别约十几秒</p>
+    <p class="hello-slow">发送后请稍等，回复在下方；发图大约十几秒。早上第一次可能更慢一点，再发一次一般就好</p>
     <p class="hello-note">价格由价目表引擎计算，不编价；颜色、做法以美甲师本人确认为准</p>
   </div>
 </div>
@@ -520,17 +533,38 @@ function addMsg(role, text, cards, quoteCard) {
   return wrap;
 }
 
+let typingTimers = [];
+const SOFT_RETRY =
+  "刚才有点慢，没回完整。你再发一次就好，一般马上能接上～";
+
 function addTyping(withImage) {
+  delTyping();
   const el = document.createElement("div");
   el.className = "typing";
   el.id = "typing";
   const spinner = `<span class="typing-spinner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.1 2.4-5 6.7-5 11.2 0 3.9 2 7.2 5 7.2s5-3.3 5-7.2c0-4.5-1.9-8.8-5-11.2Z"/><path d="m9.6 10.4 2.4-2.5 2.4 2.5-2.4 2.5-2.4-2.5Z"/></svg></span>`;
-  const note = withImage ? `${spinner}<span class="typing-note">识别图片中，要十几秒…</span>` : spinner;
-  el.innerHTML = `<div class="avatar">${BOT_AVATAR}</div>${note}`;
+  const first = withImage ? "识别图片中，大约十几秒…" : "正在回复，请稍等…";
+  el.innerHTML = `<div class="avatar">${BOT_AVATAR}</div>${spinner}<span class="typing-note" id="typingNote">${first}</span>`;
   $("chat").appendChild(el);
   $("chat").scrollTop = $("chat").scrollHeight;
+
+  // 客人不用懂冷启动：等久了只说「第一次可能稍慢」
+  typingTimers = [
+    setTimeout(() => {
+      const n = $("typingNote");
+      if (n) n.textContent = withImage
+        ? "还在细看这张图，请再等一会儿…"
+        : "还在处理，请再等一会儿…";
+    }, 12000),
+    setTimeout(() => {
+      const n = $("typingNote");
+      if (n) n.textContent = "第一次唤醒会慢一点，马上就好…";
+    }, 28000),
+  ];
 }
 function delTyping() {
+  for (const t of typingTimers) clearTimeout(t);
+  typingTimers = [];
   $("typing")?.remove();
 }
 
@@ -588,11 +622,11 @@ async function send(text) {
       return;
     }
     if (data.error) {
-      addMsg("bot", "哎呀出错了：" + data.error);
+      addMsg("bot", "哎呀，这边有点忙不过来。你再发一次，或稍等半分钟再试～");
     } else {
       const reply = typeof data.reply === "string" && data.reply.trim()
         ? data.reply
-        : "我这边刚才没接上，你再说一次，我马上接着算。";
+        : SOFT_RETRY;
       history.push({ role: "assistant", content: reply });
       const cardNote = data.cards?.length
         ? "\n（这一轮推荐的款式：" + data.cards.map((c) => `${c.id} ${c.name} ${c.priceText}`).join("；") + "）"
@@ -602,7 +636,7 @@ async function send(text) {
     }
   } catch (e) {
     delTyping();
-    addMsg("bot", "网络不太对，稍后再试试？");
+    addMsg("bot", "网络有点不稳。你再发一次试试，第一次有时会慢一点～");
   } finally {
     busy = false;
     if (!limited) {

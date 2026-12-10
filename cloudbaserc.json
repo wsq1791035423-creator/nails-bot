@@ -12,7 +12,7 @@
       },
       "handler": "index.main",
       "runtime": "Nodejs24.11",
-      "timeout": 30
+      "timeout": 90
     },
     {
       "name": "reminder",
@@ -21,7 +21,7 @@
       "envVariables": {},
       "handler": "index.main",
       "runtime": "Nodejs24.11",
-      "timeout": 30
+      "timeout": 60
     }
   ],
   "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
