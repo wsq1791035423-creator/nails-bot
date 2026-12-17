@@ -89,7 +89,8 @@ export async function checkSlots(dateStr) {
   for (const [start, end] of ranges) {
     if (new Date(`${dateStr}T${start}:00${TZ_OFFSET}`) < earliest) continue;
     for (const [s, e] of subtract(start, end, busy)) {
-      if (toMin(e) - toMin(s) >= 60) available.push({ start: s, end: e });
+      // 不足 2 小时的空档不展示、不允许预约
+      if (toMin(e) - toMin(s) >= 120) available.push({ start: s, end: e });
     }
   }
 

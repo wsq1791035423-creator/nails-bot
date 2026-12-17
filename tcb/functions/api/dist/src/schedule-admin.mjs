@@ -104,7 +104,8 @@ function splitDay(ranges, orders) {
       segs = next;
     }
     for (const [s, e] of segs) {
-      if (e - s >= 30) free.push([fmtMin(s), fmtMin(e)]);
+      // 不足 2 小时的空档不展示、不允许预约
+      if (e - s >= 120) free.push([fmtMin(s), fmtMin(e)]);
     }
   }
   taken.sort((a, b) => a.start.localeCompare(b.start));
