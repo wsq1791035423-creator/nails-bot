@@ -212,6 +212,16 @@
     <section class="card">
       <h2>基础项目（含精细前置 + 建构）</h2>
       <div class="base-grid" id="baseGrid"></div>
+      <div class="base mix-base" id="mixBase">
+        <div class="t">一手本甲 + 一手延长</div>
+        <div class="p" id="mixPrice">¥52</div>
+        <div class="d">两个基础价相加后除以 2，另一手延长档：</div>
+        <select id="mixExtension" aria-label="另一手延长档">
+          <option value="B2">甲膜延长（均价 52）</option>
+          <option value="B3">高位半贴（均价 54）</option>
+          <option value="B4">浅贴延长（均价 64）</option>
+        </select>
+      </div>
     </section>
 
     <section class="card">
@@ -273,7 +283,7 @@ import { quote } from "/src/pricing-core.mjs";
 
 const $ = (id) => document.getElementById(id);
 let pricing = null;
-const state = { baseId: "B1", styles: {}, fees: {}, late: 0, returning: false };
+const state = { baseId: "B1", mixExtension: "B2", styles: {}, fees: {}, late: 0, returning: false };
 
 function save() {
   try { localStorage.setItem("nailQuoteState", JSON.stringify(state)); } catch {}
@@ -289,6 +299,8 @@ function load() {
 function sanitizeState() {
   if (!pricing) return;
   const baseIds = new Set(pricing.base.map((b) => b.id));
+  baseIds.add("MIX");
+  if (!["B2", "B3", "B4"].includes(state.mixExtension)) state.mixExtension = "B2";
   const styleIds = new Set(pricing.styles.map((s) => s.id));
   const feeIds = new Set(pricing.fees.map((f) => f.id));
 
@@ -314,6 +326,23 @@ function renderBase() {
     el.onclick = () => { state.baseId = b.id; save(); renderBase(); calc(); };
     $("baseGrid").appendChild(el);
   }
+
+  const mix = $("mixBase");
+  const native = pricing.base.find((b) => b.id === "B1");
+  const ext = pricing.base.find((b) => b.id === state.mixExtension) || pricing.base.find((b) => b.id === "B2");
+  mix.classList.toggle("on", state.baseId === "MIX");
+  $("mixExtension").value = ext.id;
+  $("mixPrice").textContent = `¥${(native.price + ext.price) / 2}`;
+  mix.onclick = (e) => {
+    if (e.target === $("mixExtension")) return;
+    state.baseId = "MIX";
+    save(); renderBase(); calc();
+  };
+  $("mixExtension").onchange = (e) => {
+    state.mixExtension = e.target.value;
+    state.baseId = "MIX";
+    save(); renderBase(); calc();
+  };
 }
 
 function styleRule(s) {
@@ -390,6 +419,7 @@ let lastResult = null;
 function calc() {
   const q = {
     baseId: state.baseId,
+    extensionId: state.mixExtension,
     styles: Object.entries(state.styles)
       .filter(([, f]) => f > 0)
       .map(([id, fingers]) => ({ id, fingers })),
@@ -439,7 +469,7 @@ $("copyBtn").onclick = async () => {
 };
 
 $("resetBtn").onclick = () => {
-  state.baseId = "B1"; state.styles = {}; state.fees = {}; state.late = 0; state.returning = false;
+  state.baseId = "B1"; state.mixExtension = "B2"; state.styles = {}; state.fees = {}; state.late = 0; state.returning = false;
   $("lateMin").value = 0;
   renderGuest();
   save(); renderBase(); renderStyles(); renderFees(); calc();

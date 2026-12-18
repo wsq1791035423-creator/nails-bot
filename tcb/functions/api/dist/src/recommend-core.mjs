@@ -53,14 +53,38 @@ export function priceForStyle(pricing, style, opts = {}) {
   const fc = style.finger_counts || opts.fingerCounts || {};
   const fingerOf = (id) => {
     if (fc[id] != null && Number(fc[id]) > 0) return Math.min(10, Math.round(Number(fc[id])));
-    if (id === "S6" || id === "S6C") return complexBead ? 10 : 2;
-    if (id === "S5") return /全手|整手/.test(style.name || "") ? 10 : 2;
+    // 按指收的：默认 2 指点缀，禁止默默按整手把醋酸顶到 4 指打包价
+    if (id === "S8" || id === "S4" || id === "S5" || id === "S6" || id === "S6C") {
+      if (id === "S6" || id === "S6C") return complexBead ? 10 : 2;
+      if (id === "S5") return /全手|整手/.test(style.name || "") ? 10 : 2;
+      return 2;
+    }
     return fingers;
   };
 
+  // 有 style_labels 时按做法名拆行，避免雕花/拼钻被同一个 S6 吃掉
+  let styleRows;
+  if (style.style_labels && typeof style.style_labels === "object") {
+    styleRows = [];
+    for (const [skuId, labels] of Object.entries(style.style_labels)) {
+      const list = Array.isArray(labels) && labels.length ? labels : [skuId];
+      for (const lab of list) {
+        const byName = fc[lab];
+        const n =
+          byName != null && Number(byName) > 0
+            ? Math.min(10, Math.round(Number(byName)))
+            : fingerOf(skuId);
+        styleRows.push({ id: skuId, fingers: n, label: lab });
+      }
+    }
+  } else {
+    styleRows = ids.map((id) => ({ id, fingers: fingerOf(id) }));
+  }
+
   const result = quote(pricing, {
     baseId,
-    styles: ids.map((id) => ({ id, fingers: fingerOf(id) })),
+    extensionId: opts.extensionId || "B2",
+    styles: styleRows,
     returning: !!opts.returning,
   });
 

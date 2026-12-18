@@ -6,6 +6,7 @@ import { LLM_BASE, LLM_KEY, MODELS } from "./env.mjs";
 import { recommend, priceForStyle } from "./recommend-core.mjs";
 import { quote } from "./pricing-core.mjs";
 import { skuIdsFor, STYLE_TO_SKU } from "./style-map.mjs";
+import { quoteFromTechniques } from "./quote-build.mjs";
 import { systemPrompt } from "./prompts.mjs";
 import { checkSlots, bookSlot, upcoming, todayStr, updateOrder, findOrders, listOrders } from "./schedule.mjs";
 import { analyzeImage } from "./vision.mjs";
@@ -73,6 +74,8 @@ export const TOOLS = [
         properties: {
           style_id: { type: "string", description: "款式 id，如 ST001" },
           returning: { type: "boolean", description: "是不是老顾客（回头客），是的话打 95 折" },
+          base_id: { type: "string", description: "基础项目：B1本甲（默认）/B2甲膜/B3高位半贴/B4浅贴延长；一手本甲一手延长用 MIX" },
+          extension_id: { type: "string", description: "MIX 时另一手的延长档：B2甲膜/B3高位半贴/B4浅贴延长，默认 B2" },
         },
         required: ["style_id"],
       },
@@ -83,13 +86,14 @@ export const TOOLS = [
     function: {
       name: "quote_custom",
       description:
-        "按做法组合算价（不按图库款式）。客人发图后又补充/纠正做法时，用它把「识别到的 + 补充的」合起来重算报价。styles 传做法名数组，比如 [\"法式\",\"雕花\"]。",
+        "按做法组合算价（不按图库款式）。客人发图后又补充/纠正做法时，用它把「识别到的 + 补充的」合起来重算报价。styles 传做法名数组，比如 [\"法式\",\"雕花\"]。雕花和拼钻即使同价也要分开传，各自写 finger_counts。",
       parameters: {
         type: "object",
         properties: {
-          styles: { type: "array", items: { type: "string" }, description: "做法名：法式、波点、腮红、渐变、晕染、手绘、卡通、贴钻、堆钻、浮雕、拼钻、雕花、醋酸、魔镜粉、蹭粉、亮片" },
-          finger_counts: { type: "object", description: "按指收的做法各做了几个手指，如 {\"贴钻\":3}。客人说了就传，没说别传" },
-          base_id: { type: "string", description: "基础项目：B1本甲（默认）/B2甲膜/B3高位半贴/B4浅贴延长" },
+          styles: { type: "array", items: { type: "string" }, description: "做法名：法式、波点、腮红、渐变、晕染、手绘、卡通、贴钻、堆钻、浮雕、拼钻、雕花、醋酸、魔镜粉、蹭粉、亮片。雕花与拼钻要同时出现时都写上，不要合并成一个" },
+          finger_counts: { type: "object", description: "按指收的做法各做了几个手指，键必须是做法中文名，如 {\"雕花\":4,\"拼钻\":4,\"醋酸\":2}。客人说了就传，没说别传" },
+          base_id: { type: "string", description: "基础项目：B1本甲（默认）/B2甲膜/B3高位半贴/B4浅贴延长；一手本甲一手延长用 MIX" },
+          extension_id: { type: "string", description: "MIX 时另一手的延长档：B2甲膜/B3高位半贴/B4浅贴延长，默认 B2" },
           returning: { type: "boolean", description: "老顾客打 95 折" },
         },
         required: ["styles"],
@@ -252,7 +256,12 @@ async function runTool(name, args) {
   if (name === "quote_style") {
     const style = STYLES.find((s) => s.id === args.style_id);
     if (!style) return { error: `没有 id 为 ${args.style_id} 的款式` };
-    const p = priceForStyle(PRICING, style, { returning: !!args.returning, confirmedPrice: STYLE_PRICES[style.id] });
+    const p = priceForStyle(PRICING, style, {
+      returning: !!args.returning,
+      baseId: args.base_id,
+      extensionId: args.extension_id,
+      confirmedPrice: STYLE_PRICES[style.id],
+    });
     return {
       style_id: style.id,
       name: style.name,
@@ -268,30 +277,28 @@ async function runTool(name, args) {
   if (name === "quote_custom") {
     const names = Array.isArray(args.styles) ? args.styles.map((s) => String(s).trim()).filter(Boolean) : [];
     if (!names.length) return { error: "styles 至少给一个做法名" };
-    const ids = skuIdsFor(names);
-    const missed = names.filter((n) => !STYLE_TO_SKU[n]);
-    const baseId = ["B1", "B2", "B3", "B4"].includes(args.base_id) ? args.base_id : "B1";
-
-    // 按指收的做法：客人说了几个手指就用几个；没说就按 2 指（点缀），不按整手
-    const counts = args.finger_counts && typeof args.finger_counts === "object" ? args.finger_counts : {};
-    const PER_FINGER = new Set(["S4", "S5", "S6", "S6C"]);
-    const fingerOf = (id) => {
-      if (counts[id] != null && Number(counts[id]) > 0) return Math.min(10, Math.round(Number(counts[id])));
-      return PER_FINGER.has(id) ? 2 : 10;
-    };
-
-    const r = quote(PRICING, {
-      baseId,
-      styles: ids.map((id) => ({ id, fingers: fingerOf(id) })),
+    const r = quoteFromTechniques(PRICING, {
+      techniques: names,
+      fingerCounts: args.finger_counts,
+      baseId: args.base_id,
+      extensionId: args.extension_id,
       returning: !!args.returning,
     });
     return {
       styles: names,
-      total: r.cancelled ? "订单取消" : `¥${r.totalMin}`,
+      finger_counts_used: r.finger_counts_used,
+      total: r.totalText,
       duration: r.durationText,
-      lines: r.lines.map((l) => `${l.label}：${l.amount}`),
-      missed: missed.length ? `这几个做法不在价目表里，没算钱：${missed.join("、")}` : null,
-      note: "贴钻/拼钻/雕花/卡通这类按指收：客人说了几个手指就传 finger_counts 按那个算，没说默认按 2 指点缀算",
+      lines: r.linesText,
+      missed: r.missed.length ? `这几个做法不在价目表里，没算钱：${r.missed.join("、")}` : null,
+      note: "必须原样引用 total/lines，禁止心算改价。雕花与拼钻分开计；醋酸几指按几指（2=20，满4才打包36）。",
+      _quoteCard: {
+        styles: names,
+        total: r.totalText,
+        duration: r.durationText,
+        lines: r.lines.map((l) => `${l.label}：${l.amount}`),
+        extra: null,
+      },
     };
   }
 
@@ -306,6 +313,7 @@ async function runTool(name, args) {
         return `${b.id} ${b.name} ¥${price}（${b.duration_min} 分钟标准工时）${note ? "｜" + note : ""}`;
       }),
       returning,
+      mixed: "一手本甲一手延长用 MIX：本甲 39 与所选延长价相加后除以 2；extension_id 选 B2/B3/B4，分别为 52/54/64 元",
       note: "所有基础价都含：卸本甲（免费）+ 去死皮 + 湿处理 + 纯色/猫眼",
     };
   }
@@ -453,6 +461,7 @@ function stylePriceBlock() {
 
   let cards = preCards;
   const toolLog = [];
+  let lastEngineQuote = null; // 最近一次引擎报价，用来纠正模型心算
 
   // 代码兜底：客人发来的参考图如果没识别出蹭粉，追问一句「有蹭粉吗」——
 // 是确认规格，不是推销，所以不能说「要不要加」。
@@ -481,8 +490,33 @@ function stylePriceBlock() {
       }));
     }
 
+    // 工具报价优先：模型若心算改数，强制贴回价目表合计与明细
+    if (lastEngineQuote?.total) {
+      const total = String(lastEngineQuote.total);
+      const totalNum = total.replace(/[^\d.]/g, "");
+      const reply = res.reply || "";
+      const hasTotal = totalNum && (reply.includes(total) || reply.includes(totalNum));
+      if (!hasTotal && lastEngineQuote.lines?.length) {
+        res.reply =
+          (reply ? reply.trimEnd() + "\n\n" : "") +
+          `按价目表合计 ${total}（${lastEngineQuote.duration || "时长见明细"}）：\n` +
+          lastEngineQuote.lines.map((l) => `- ${l}`).join("\n");
+      }
+      if (lastEngineQuote._quoteCard) {
+        res.quoteCard = {
+          ...(res.quoteCard || {}),
+          ...lastEngineQuote._quoteCard,
+          confidence: res.quoteCard?.confidence,
+          color: res.quoteCard?.color || "",
+          length: res.quoteCard?.length || "",
+          shape: res.quoteCard?.shape || "",
+          downgraded: !!res.quoteCard?.downgraded,
+        };
+      }
+    }
+
     // 给前端一份可解释的估价卡：属性来自 VL，金额来自价目表引擎
-    if (vision?.ok && vision.quote) {
+    if (!res.quoteCard && vision?.ok && vision.quote) {
       const a = vision.analysis || {};
       res.quoteCard = {
         styles: a.styles || [],
@@ -527,11 +561,16 @@ function stylePriceBlock() {
         result = { error: String(e.message || e) };
       }
       if (result?.cards) cards = result.cards;
+      if ((tc.function.name === "quote_custom" || tc.function.name === "quote_style") && result?.total && !result.error) {
+        lastEngineQuote = result;
+      }
       toolLog.push({ name: tc.function.name, args, ok: !result?.error });
+      // 工具结果给模型时去掉内部字段，避免干扰
+      const { _quoteCard, ...publicResult } = result || {};
       messages.push({
         role: "tool",
         tool_call_id: tc.id,
-        content: JSON.stringify(result),
+        content: JSON.stringify(publicResult),
       });
     }
   }

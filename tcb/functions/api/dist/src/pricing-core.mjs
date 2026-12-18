@@ -6,6 +6,25 @@ export const HANDS = 2;
 
 const byId = (list, id) => list.find((x) => x.id === id);
 
+// 一手本甲 + 一手延长：两个基础价相加后除以 2，延长档由客人选择
+function mixedBase(pricing, extensionId = "B2") {
+  const native = byId(pricing.base, "B1") || pricing.base[0];
+  const extension = byId(pricing.base, extensionId) || byId(pricing.base, "B2");
+  if (!native || !extension) throw new Error(`未知延长项目：${extensionId}`);
+  return {
+    ...extension,
+    id: "MIX",
+    name: `一手本甲 + 一手${extension.name}（两手均价）`,
+    price: (native.price + extension.price) / 2,
+    duration_min: Math.round((native.duration_min + extension.duration_min) / 2),
+    includes_color: true,
+    mixed: true,
+    extensionId: extension.id,
+    nativePrice: native.price,
+    extensionPrice: extension.price,
+  };
+}
+
 /**
  * 单指款式 / 整手款式价格。
  * - 有 full_hand 且做满整手（10 指）→ 用整手打包价
@@ -95,7 +114,7 @@ function fmtHours(min) {
  * @param {number} [q.lateMinutes]
  */
 export function quote(pricing, q) {
-  const base = byId(pricing.base, q.baseId);
+  const base = q.baseId === "MIX" ? mixedBase(pricing, q.extensionId) : byId(pricing.base, q.baseId);
   if (!base) throw new Error(`未知基础项目：${q.baseId}`);
 
   const lines = [];
@@ -105,6 +124,9 @@ export function quote(pricing, q) {
   const pending = [];
 
   lines.push({ label: base.name, amount: `¥${base.price}`, note: base.includes_color ? "含纯色/猫眼" : "不含颜色" });
+  if (base.mixed) {
+    lines[0].note = `本甲 ${base.nativePrice} + 延长 ${base.extensionPrice}，两个价格相加后除以 2`;
+  }
   if (!base.includes_color) pending.push(base.name + " 不含颜色，需确认是否另加纯色/猫眼");
   if (base.needs_confirm) pending.push(base.confirm_note);
 
