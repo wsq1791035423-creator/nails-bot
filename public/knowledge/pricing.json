@@ -91,7 +91,7 @@
     },
     {
       "id": "S2G",
-      "name": "渐变",
+      "name": "渐变/亮片",
       "group": "art",
       "per_finger": 2,
       "full_hand": 8,

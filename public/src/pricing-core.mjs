@@ -108,7 +108,7 @@ export function quote(pricing, q) {
   if (!base.includes_color) pending.push(base.name + " 不含颜色，需确认是否另加纯色/猫眼");
   if (base.needs_confirm) pending.push(base.confirm_note);
 
-  // 同组做法（法式/波点/腮红/渐变/晕染）合并按「指次」计价：
+  // 同组做法（法式/波点/腮红/渐变/晕染/亮片）合并按「指次」计价：
   // 每满 10 指次收一个整手价（8 元）；不足 10 指次按单指价（2 元/指）。
   const groups = new Map();
   const singles = [];
@@ -121,7 +121,7 @@ export function quote(pricing, q) {
       g.ids.push(style.id);
       groups.set(style.group, g);
     } else {
-      singles.push({ style, fingers: s.fingers ?? 0 });
+      singles.push({ style, fingers: s.fingers ?? 0, label: s.label || "" });
     }
   }
 
@@ -141,15 +141,17 @@ export function quote(pricing, q) {
     });
   }
 
-  for (const { style, fingers } of singles) {
+  for (const row of singles) {
+    const { style, fingers, label } = row;
     const p = stylePrice(style, fingers);
     min += p.min;
     max += p.max;
     duration += style.extra_min ?? 0;
+    const shown = label || style.name;
     lines.push({
-      label: style.name,
+      label: shown,
       amount: p.min === p.max ? `¥${p.min}` : `¥${p.min}–${p.max}`,
-      note: p.detail,
+      note: label ? `${shown}：按「${style.name}」${p.detail.split("：").slice(1).join("：") || p.detail}` : p.detail,
       skuIds: [style.id],
     });
     if (style.needs_confirm) pending.push(style.confirm_note);
